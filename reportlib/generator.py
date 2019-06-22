@@ -1,8 +1,6 @@
 import os
 from os.path import dirname
 
-import htmlmin
-
 from reportlib.table import Table
 from reportlib.utils import template_loader
 
@@ -30,17 +28,19 @@ class Generator:
             **self._context,
         }
 
-    def render_html(self, output_path=None, email_config=None):
+    def render_html(self, output_path=None, email_config=None, minify=False):
         html_string = self.template.render(self.context)
-        html_string = htmlmin.minify(
-            html_string,
-            remove_comments=True,
-            remove_empty_space=True,
-            reduce_boolean_attributes=True,
-            reduce_empty_attributes=True,
-            remove_optional_attribute_quotes=True,
-            convert_charrefs=True,
-        )
+        if minify:
+            import htmlmin
+            html_string = htmlmin.minify(
+                html_string,
+                remove_comments=True,
+                remove_empty_space=True,
+                reduce_boolean_attributes=True,
+                reduce_empty_attributes=True,
+                remove_optional_attribute_quotes=True,
+                convert_charrefs=True,
+            )
         if output_path:
             os.makedirs(dirname(os.path.abspath(output_path)), exist_ok=True)
             with open(output_path, 'w') as f:
