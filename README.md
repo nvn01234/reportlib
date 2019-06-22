@@ -17,10 +17,11 @@ root
 """report.py"""
 
 import pandas as pd
+import numpy as np
 from reportlib import Generator
 
 # Prepare data
-data = pd.DataFrame([])
+df = pd.DataFrame(np.random.randn(8, 4))
 
 generator = Generator(
     context={
@@ -29,17 +30,21 @@ generator = Generator(
         'extras': {},  # (Optional) Extra information, display just below the report name
         # ... Other contexts
     },
-    template_name='report.html',  # (Optional) if you wannna use another template, default is 'base/base.html'
+    # template_name='custom_template.html',  # (Optional) Your custom HTML template. Default: 'base/base.html'
 )
 
 # Add tables
-generator.add_table('table_1.html', data)
+generator.add_table(
+    df=df,
+    # template_name='custom_table.html',  # (Optional) Your custom template for this table. Default: df.to_html()
+    # ... Other kwargs for df.to_html() if you dont use template_name
+)
 
 # Render html only
 html_string = generator.render_html()
 
 # Render html and write to file
-html_string = generator.render_html(output_path='report.html')
+html_string = generator.render_html(output_path='output.html')
 
 # Render html and send email using tkmail
 email_config = {
@@ -51,14 +56,29 @@ email_config = {
     'from': '',
     'to': '',
     'cc': [],
-    'files': [],  # (optional) attachments, file paths
+    'files': [],  # (optional) Absolute paths of your attachments
 }
 html_string = generator.render_html(email_config=email_config)
 ```
 
 ```html
-<!-- table_1.html -->
-<table class="table">
+<!-- An example of custom_template.html -->
+{% extends 'base/base.html' %}
+
+<!-- Add custom styles but keep base styles -->
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .custom-css {
+            
+        }    
+    </style>
+{% endblock %}
+```
+
+```html
+<!-- An example of custom_table.html -->
+<table>
     <thead>
         <tr>
             <th>{{ data.index.name | default('', true) }}</th>
