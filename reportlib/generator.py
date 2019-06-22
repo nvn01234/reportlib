@@ -28,7 +28,7 @@ class Generator:
             **self._context,
         }
 
-    def render_html(self, output_path=None, email_config=None, minify=False):
+    def render_html(self, output_path=None, minify=False):
         html_string = self.template.render(self.context)
         if minify:
             import htmlmin
@@ -45,15 +45,5 @@ class Generator:
             os.makedirs(dirname(os.path.abspath(output_path)), exist_ok=True)
             with open(output_path, 'w') as f:
                 f.write(html_string)
-        if email_config:
-            from tkmail.tkmail import Email
-            email = Email('smtp.gmail.com', 587, email_config['smtp']['username'], email_config['smtp']['pwd'])
-            email.send_mail(
-                '{} <{}>'.format(email_config['from'], email_config['smtp']['username']),
-                email_config['to'],
-                email_config['subject'],
-                html_string,
-                email_config['cc'],
-                files=email_config.get('files')
-            )
         return html_string
+
