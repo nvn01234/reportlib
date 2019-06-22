@@ -1,4 +1,4 @@
-from reportlib.utils import template_loader
+from reportlib.utils.templating import template_loader
 
 
 class Table:

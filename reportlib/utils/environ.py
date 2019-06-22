@@ -1,10 +1,10 @@
 from os import environ
 from datetime import datetime
+from dateutil import rrule
 
 
 class EnvironParser:
     def __init__(self, date_fmt='%Y-%m-%d', month_fmt='%Y-%m', year_fmt='%Y'):
-        from dateutil import rrule
         self.date_fmt = date_fmt
         self.month_fmt = month_fmt
         self.year_fmt = year_fmt
@@ -25,7 +25,6 @@ class EnvironParser:
         self._list_options = ['CUBE_NAME', 'ALLOW_STORAGE']
 
     def parse(self):
-        from dateutil import rrule
         options = {}
         for key, fmt in self._datetime_options:
             if key in environ:

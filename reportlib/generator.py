@@ -2,7 +2,7 @@ import os
 from os.path import dirname
 
 from reportlib.table import Table
-from reportlib.utils import template_loader
+from reportlib.utils.templating import template_loader
 
 
 class Generator:
