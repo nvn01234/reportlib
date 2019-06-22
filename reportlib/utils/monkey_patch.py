@@ -1,14 +1,25 @@
-# noinspection PyUnresolvedReferences,PyPackageRequirements
-from IPython.display import display, HTML, Javascript
-from pandas import DataFrame
-
-__all__ = ['patch']
+__all__ = ['patch', 'patch_pandas', 'patch_pyspark']
 
 
-def show(self, **kwargs):
-    display(HTML(self.to_html(**kwargs)))
-    return self
+def patch_pandas():
+    def show(self, *args, **kwargs):
+        from IPython.display import display, HTML
+        display(HTML(self.to_html(*args, **kwargs)))
+        return self
+
+    from pandas import DataFrame
+    DataFrame.show = show
+
+
+def patch_pyspark():
+    def show(self, *args, **kwargs):
+        self.show(*args, **kwargs)
+        return self
+
+    from pyspark.sql.dataframe import DataFrame
+    DataFrame.show = show
 
 
 def patch():
-    DataFrame.show = show
+    patch_pandas()
+    patch_pyspark()
