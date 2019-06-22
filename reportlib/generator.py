@@ -14,11 +14,12 @@ class Generator:
         self._tables = []
         self._context = context or {}
 
-    def add_table(self, template_name, rows):
+    def add_table(self, df, template_name=None, **kwargs):
         table = Table(
-            template_name=template_name,
-            data=rows,
+            df=df,
             context=self._context,
+            template_name=template_name,
+            **kwargs
         )
         self._tables.append(table)
 
