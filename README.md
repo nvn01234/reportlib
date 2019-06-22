@@ -16,12 +16,8 @@ root
 ```python
 """report.py"""
 
-from os.path import dirname, join
 import pandas as pd
-from reportlib import Generator, TEMPLATE_DIRS
-
-# Register template folder
-TEMPLATE_DIRS.append(join(dirname(__file__), 'templates'))
+from reportlib import Generator
 
 # Prepare data
 data = pd.DataFrame([])
@@ -62,7 +58,23 @@ html_string = generator.render_html(email_config=email_config)
 
 ```html
 <!-- table_1.html -->
-{% for row in data.iterrows() %}
-    
-{% endfor %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>{{ data.index.name | default('', true) }}</th>
+            {% for column in data.columns %}
+                <th>{{ column }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in data.itertuples() %}
+            <tr>
+                {% for cell in row|list %}
+                    <td>{{ cell }}</td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
 ```
