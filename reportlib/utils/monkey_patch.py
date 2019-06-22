@@ -12,11 +12,13 @@ def patch_pandas():
 
 
 def patch_pyspark():
+    from pyspark.sql.dataframe import DataFrame
+    origin_func = DataFrame.show.__get__
+
     def show(self, *args, **kwargs):
-        self.show(*args, **kwargs)
+        origin_func(self)(*args, **kwargs)
         return self
 
-    from pyspark.sql.dataframe import DataFrame
     DataFrame.show = show
 
 
