@@ -1,27 +1,38 @@
-__all__ = ['patch', 'patch_pandas', 'patch_pyspark']
+from sys import modules
+
+__all__ = ['patch']
 
 
-def patch_pandas():
-    def show(self, *args, **kwargs):
-        from IPython.display import display, HTML
-        display(HTML(self.to_html(*args, **kwargs)))
-        return self
+patchs = []
 
-    from pandas import DataFrame
-    DataFrame.show = show
+if 'IPython.display' in modules and 'pandas' in modules:
+    import pandas
+    from IPython.display import display, HTML
 
+    def patch_pandas_show():
+        def show(self, *args, **kwargs):
+            display(HTML(self.to_html(*args, **kwargs)))
+            return self
 
-def patch_pyspark():
-    from pyspark.sql.dataframe import DataFrame
-    origin_func = DataFrame.show.__get__
+        pandas.DataFrame.show = show
 
-    def show(self, *args, **kwargs):
-        origin_func(self)(*args, **kwargs)
-        return self
+    patchs.append(patch_pandas_show)
 
-    DataFrame.show = show
+if 'pyspark.sql' in modules:
+    from pyspark.sql import dataframe
+
+    def patch_pyspark_show():
+        origin_func = dataframe.DataFrame.show.__get__
+
+        def show(self, *args, **kwargs):
+            origin_func(self)(*args, **kwargs)
+            return self
+
+        dataframe.DataFrame.show = show
+
+    patchs.append(patch_pyspark_show)
 
 
 def patch():
-    patch_pandas()
-    patch_pyspark()
+    for func in patchs:
+        func()
