@@ -7,6 +7,7 @@ __all__ = ['patch']
 
 def show(self, **kwargs):
     display(HTML(self.to_html(**kwargs)))
+    return self
 
 
 def patch():
