@@ -1,7 +1,6 @@
 import pandas as pd
 from IPython.display import display, HTML
 from pandas.io.formats.style import Styler
-from pyspark.sql import dataframe
 
 from reportlib.utils.templating import template_loader
 
@@ -11,7 +10,6 @@ __all__ = ['patch']
 def patch_pandas_show():
     def show(self, *args, **kwargs):
         display(HTML(self.to_html(*args, **kwargs)))
-        return self
 
     pd.DataFrame.show = show
 
@@ -30,7 +28,6 @@ def patch_styler_hightlight():
 def patch_styler_show():
     def show(self, **kwargs):
         display(HTML(self.render(**kwargs)))
-        return self
 
     Styler.show = show
 
@@ -47,19 +44,8 @@ def patch_styler_render():
     Styler.render = render
 
 
-def patch_pyspark_show():
-    origin_func = dataframe.DataFrame.show.__get__
-
-    def show(self, *args, **kwargs):
-        origin_func(self)(*args, **kwargs)
-        return self
-
-    dataframe.DataFrame.show = show
-
-
 def patch():
     patch_pandas_show()
     patch_styler_hightlight()
     patch_styler_show()
     patch_styler_render()
-    patch_pyspark_show()
