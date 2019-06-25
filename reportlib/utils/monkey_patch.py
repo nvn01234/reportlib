@@ -20,8 +20,8 @@ def patch_styler_hightlight():
     def highlight(self, *args, **kwargs):
         return self.applymap(lambda x: 'background-color: #c9daf7; color: black;', *args, **kwargs)
 
-    def highlight_indexes(self, indexes, *args):
-        return self.highlight(subset=pd.IndexSlice[indexes, *args])
+    def highlight_indexes(self, *args):
+        return self.highlight(subset=pd.IndexSlice.__getitem__(*args))
 
     Styler.highlight = highlight
     Styler.highlight_indexes = highlight_indexes
