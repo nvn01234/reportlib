@@ -18,6 +18,34 @@ if 'IPython.display' in modules and 'pandas' in modules:
 
     patchs.append(patch_pandas_show)
 
+if 'pandas.io.formats.style' in modules:
+    import pandas as pd
+    from pandas.io.formats.style import Styler
+
+    def patch_styler_hightlight():
+        def highlight(self, *args, **kwargs):
+            return self.applymap(lambda x: 'background-color: #c9daf7; color: black;', *args, **kwargs)
+
+        def highlight_indexes(self, indexes, *args):
+            return self.highlight(subset=pd.IndexSlice[indexes, *args])
+
+        Styler.highlight = highlight
+        Styler.highlight_indexes = highlight_indexes
+
+    patchs.append(patch_styler_hightlight)
+
+    if 'IPython.display' in modules:
+        from IPython.display import display, HTML
+
+        def patch_styler_show():
+            def show(self, **kwargs):
+                display(HTML(self.render(**kwargs)))
+                return self
+
+            Styler.show = show
+
+        patchs.append(patch_styler_show)
+
 if 'pyspark.sql' in modules:
     from pyspark.sql import dataframe
 
