@@ -43,7 +43,7 @@ def patch_styler_render():
             kwargs['head_context'] = kwargs.get('head_context') or {}
         return origin_func(self, **kwargs)
 
-    Styler.template = template_loader.get_template('table.html')
+    Styler.template = template_loader.get_template('base/table.html')
     Styler.render = render
 
 
