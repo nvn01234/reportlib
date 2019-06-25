@@ -1,6 +1,7 @@
 import os
 from os.path import dirname, join, exists
 
+import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 
 __all__ = ['template_loader']
@@ -10,10 +11,9 @@ class TemplateLoader:
     def __init__(self):
         template_dirs = {
             join(dirname(dirname(dirname(__file__))), 'templates'),
+            join(os.getcwd(), 'templates'),
+            join(dirname(pd.__file__), 'io', 'formats', 'templates'),
         }
-        if exists(join(os.getcwd(), 'templates')):
-            template_dirs.add(join(os.getcwd(), 'templates'))
-
         loader = FileSystemLoader(template_dirs)
         self.env = Environment(loader=loader, trim_blocks=True)
 

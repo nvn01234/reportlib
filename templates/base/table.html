@@ -1,0 +1,25 @@
+{% extends 'html.tpl' %}
+
+{%- block thead %}
+<thead>
+    {%- block before_head_rows %}{% endblock %}
+    {% if isinstance(head, str) %}
+        {% with ctx=head_context %}
+            {% include head %}
+        {% endwith %}
+    {% else %}
+        {%- for r in head %}
+        {%- block head_tr scoped %}
+        <tr>
+            {%- for c in r %}
+            {%- if c.is_visible != False %}
+            <{{ c.type }} class="{{c.class}}" {{ c.attributes|join(" ") }}>{{c.value}}</{{ c.type }}>
+            {%- endif %}
+            {%- endfor %}
+        </tr>
+        {%- endblock head_tr %}
+        {%- endfor %}
+    {% endif %}
+    {%- block after_head_rows %}{% endblock %}
+</thead>
+{%- endblock thead %}
