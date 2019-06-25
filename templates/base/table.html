@@ -1,5 +1,10 @@
 {% extends 'html.tpl' %}
 
+{% block style %}
+    {{ block.super }}
+    {% include 'base/styles.html' %}
+{% endblock %}
+
 {%- block thead %}
 <thead>
     {%- block before_head_rows %}{% endblock %}
