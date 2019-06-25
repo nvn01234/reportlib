@@ -41,7 +41,7 @@ def patch_styler_render():
     def render(self, **kwargs):
         if 'head' in kwargs and isinstance(kwargs['head'], str):
             kwargs['head_context'] = kwargs.get('head_context') or {}
-        return origin_func(self, **kwargs)
+        return origin_func(self)(**kwargs)
 
     Styler.template = template_loader.get_template('base/table.html')
     Styler.render = render
