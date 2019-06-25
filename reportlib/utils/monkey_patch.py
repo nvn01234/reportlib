@@ -1,66 +1,50 @@
-from sys import modules
+import pandas as pd
+from IPython.display import display, HTML
+from pandas.io.formats.style import Styler
+from pyspark.sql import dataframe
 
 __all__ = ['patch']
 
 
-patchs = []
+def patch_pandas_show():
+    def show(self, *args, **kwargs):
+        display(HTML(self.to_html(*args, **kwargs)))
+        return self
 
-if 'IPython.display' in modules and 'pandas' in modules:
-    import pandas
-    from IPython.display import display, HTML
+    pd.DataFrame.show = show
 
-    def patch_pandas_show():
-        def show(self, *args, **kwargs):
-            display(HTML(self.to_html(*args, **kwargs)))
-            return self
 
-        pandas.DataFrame.show = show
+def patch_styler_hightlight():
+    def highlight(self, *args, **kwargs):
+        return self.applymap(lambda x: 'background-color: #c9daf7; color: black;', *args, **kwargs)
 
-    patchs.append(patch_pandas_show)
+    def highlight_indexes(self, indexes, *args):
+        return self.highlight(subset=pd.IndexSlice[indexes, *args])
 
-if 'pandas.io.formats.style' in modules:
-    import pandas as pd
-    from pandas.io.formats.style import Styler
+    Styler.highlight = highlight
+    Styler.highlight_indexes = highlight_indexes
 
-    def patch_styler_hightlight():
-        def highlight(self, *args, **kwargs):
-            return self.applymap(lambda x: 'background-color: #c9daf7; color: black;', *args, **kwargs)
 
-        def highlight_indexes(self, indexes, *args):
-            return self.highlight(subset=pd.IndexSlice[indexes, *args])
+def patch_styler_show():
+    def show(self, **kwargs):
+        display(HTML(self.render(**kwargs)))
+        return self
 
-        Styler.highlight = highlight
-        Styler.highlight_indexes = highlight_indexes
+    Styler.show = show
 
-    patchs.append(patch_styler_hightlight)
 
-    if 'IPython.display' in modules:
-        from IPython.display import display, HTML
+def patch_pyspark_show():
+    origin_func = dataframe.DataFrame.show.__get__
 
-        def patch_styler_show():
-            def show(self, **kwargs):
-                display(HTML(self.render(**kwargs)))
-                return self
+    def show(self, *args, **kwargs):
+        origin_func(self)(*args, **kwargs)
+        return self
 
-            Styler.show = show
-
-        patchs.append(patch_styler_show)
-
-if 'pyspark.sql' in modules:
-    from pyspark.sql import dataframe
-
-    def patch_pyspark_show():
-        origin_func = dataframe.DataFrame.show.__get__
-
-        def show(self, *args, **kwargs):
-            origin_func(self)(*args, **kwargs)
-            return self
-
-        dataframe.DataFrame.show = show
-
-    patchs.append(patch_pyspark_show)
+    dataframe.DataFrame.show = show
 
 
 def patch():
-    for func in patchs:
-        func()
+    patch_pandas_show()
+    patch_styler_hightlight()
+    patch_styler_show()
+    patch_pyspark_show()
