@@ -3,7 +3,7 @@
 {%- block thead %}
 <thead>
     {%- block before_head_rows %}{% endblock %}
-    {% if isinstance(head, str) %}
+    {% if head is string %}
         {% with ctx=head_context %}
             {% include head %}
         {% endwith %}
