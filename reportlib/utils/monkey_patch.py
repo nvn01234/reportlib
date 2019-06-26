@@ -30,22 +30,10 @@ def patch_styler_show():
         display(HTML(self.render(**kwargs)))
 
     Styler.show = show
-
-
-def patch_styler_render():
-    origin_func = Styler.render.__get__
-
-    def render(self, **kwargs):
-        if 'head' in kwargs and isinstance(kwargs['head'], str):
-            kwargs['head_context'] = kwargs.get('head_context') or {}
-        return origin_func(self)(**kwargs)
-
     Styler.template = template_loader.get_template('base/table.html')
-    Styler.render = render
 
 
 def patch():
     patch_pandas_show()
     patch_styler_hightlight()
     patch_styler_show()
-    patch_styler_render()

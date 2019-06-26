@@ -3,15 +3,16 @@
 {% block style %}
     {{ super() }}
     {% include 'base/styles.html' %}
+    {% if templates and templates.table_styles %}
+        {% include templates.table_styles %}
+    {% endif %}
 {% endblock %}
 
 {%- block thead %}
 <thead>
     {%- block before_head_rows %}{% endblock %}
-    {% if head is string %}
-        {% with ctx=head_context %}
-            {% include head %}
-        {% endwith %}
+    {% if templates and templates.head %}
+        {% include templates.head %}
     {% else %}
         {%- for r in head %}
         {%- block head_tr scoped %}
