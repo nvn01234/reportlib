@@ -3,8 +3,8 @@
 {% block style %}
     {{ super() }}
     {% include 'base/styles.html' %}
-    {% if templates and templates.table_styles %}
-        {% include templates.table_styles %}
+    {% if templates and templates.styles %}
+        {% include templates.styles %}
     {% endif %}
 {% endblock %}
 
