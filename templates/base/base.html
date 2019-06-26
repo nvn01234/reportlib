@@ -26,7 +26,7 @@
             {% block tables %}
                 {% if tables %}
                     {% for table in tables %}
-                        {{ table.as_html | safe }}
+                        {{ table | safe }}
                     {% endfor %}
                 {% endif %}
             {% endblock %}

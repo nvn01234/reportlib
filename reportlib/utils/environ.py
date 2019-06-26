@@ -21,7 +21,7 @@ class EnvironParser:
             ('YEAR_RANGE', year_fmt, rrule.YEARLY),
         ]
 
-        self._copy_options = ['EMAIL_ENV', 'METADATA_PROFILE']
+        self._copy_options = ['EMAIL_ENV', 'METADATA_PROFILE', 'EMAIL_CONFIG_PATH', 'HTML_OUTPUT_PATH']
         self._list_options = ['CUBE_NAME', 'ALLOW_STORAGE']
 
     def parse(self):
