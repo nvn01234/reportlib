@@ -2,7 +2,9 @@
 
 {% block style %}
     {{ super() }}
-    {% include 'base/styles.html' %}
+    {% if show %}
+        {% include 'base/styles.html' %}
+    {% endif %}
     {% if templates and templates.styles %}
         {% include templates.styles %}
     {% endif %}
