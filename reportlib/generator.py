@@ -11,14 +11,19 @@ from reportlib.utils.mailing import send_email
 from reportlib.utils.monkey_patch import patch
 from reportlib.utils.templating import template_loader
 
+patch()
+
 
 class Generator:
     template_name = 'base/base.html'
 
     def __init__(self):
+        print("Parsing environment")
         self.options = EnvironParser().parse()
-        patch()
+
+        print("Loading engine")
         self.engine = self._load_project(self.options)
+
         self.template = template_loader.get_template(self.template_name)
         self.context = {
             'title': '',
