@@ -1,6 +1,9 @@
-from pandas import DataFrame, IndexSlice
+from uuid import uuid1
+
+import pandas.core.common as com
 from IPython.display import display, HTML
-from pandas.io.formats.style import Styler as BaseStyler
+from pandas import DataFrame, get_option, Index
+from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible
 
 from reportlib.utils.templating import template_loader
 
@@ -20,6 +23,41 @@ class Styler(BaseStyler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.cell_context = {}
+
+    def add_class(self, class_name, indexes=None, columns=None):
+        n_rlvls = self.data.index.nlevels
+        rlabels = self.data.index.tolist()
+
+        if n_rlvls == 1:
+            rlabels = [[x] for x in rlabels]
+
+        if indexes is None:
+            indexes = list(self.data.index)
+        if columns is None:
+            columns = [self.data.index] + list(self.data.columns)
+
+        for column in columns:
+            for index in indexes:
+                for r, idx in enumerate(self.data.index):
+                    if idx == index:
+                        if isinstance(column, Index):
+                            for c, value in enumerate(rlabels[r]):
+                                if value == index:
+                                    self._add_class('row_heading', r, c, class_name)
+                        else:
+                            for c, col in enumerate(self.data.columns):
+                                if col == column:
+                                    self._add_class('data', r, c, class_name)
+        return self
+
+    def _add_class(self, key, r, c, class_name):
+        if key not in self.cell_context:
+            self.cell_context[key] = {}
+        if r not in self.cell_context[key]:
+            self.cell_context[key][r] = {}
+        if c not in self.cell_context[key][r]:
+            self.cell_context[key][r][c] = []
+        self.cell_context[key][r][c].append(class_name)
 
     def show(self, **kwargs):
         display(HTML(self.render(**kwargs)))
@@ -138,6 +176,7 @@ class Styler(BaseStyler):
             for c, value in enumerate(rlabels[r]):
                 rid = [ROW_HEADING_CLASS, "level{lvl}".format(lvl=c),
                        "row{row}".format(row=r)]
+                rid.extend(cell_context.get("row_heading", {}).get(r, {}).get(c, []))
                 es = {
                     "type": "th",
                     "is_visible": (_is_visible(r, c, idx_lengths) and
