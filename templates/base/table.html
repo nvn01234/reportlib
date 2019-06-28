@@ -1,20 +1,10 @@
 {% extends 'html.tpl' %}
 
-{% block style %}
-    {{ super() }}
-    {% if show %}
-        {% include 'base/styles.html' %}
-    {% endif %}
-    {% if templates and templates.styles %}
-        {% include templates.styles %}
-    {% endif %}
-{% endblock %}
-
 {%- block thead %}
 <thead>
     {%- block before_head_rows %}{% endblock %}
-    {% if templates and templates.head %}
-        {% include templates.head %}
+    {% if head is string %}
+        {% include head %}
     {% else %}
         {%- for r in head %}
         {%- block head_tr scoped %}

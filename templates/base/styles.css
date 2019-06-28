@@ -1,0 +1,82 @@
+.rp-table,
+.jp-RenderedHTMLCommon .rp-table {
+    table-layout: auto;
+    font-family: Tahoma, sans-serif;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rp-table td,
+.rp-table th {
+    border-style: SOLID;
+    border-width: 1px;
+    padding: 3px;
+    vertical-align: middle;
+    min-height: 14px
+}
+
+:not(..jp-RenderedHTMLCommon) .rp-table tfoot td,
+:not(..jp-RenderedHTMLCommon) .rp-table tfoot th,
+:not(..jp-RenderedHTMLCommon) .rp-table thead td,
+:not(..jp-RenderedHTMLCommon) .rp-table thead th {
+    font-size: 11pt
+}
+
+.rp-table thead th,
+.jp-RenderedHTMLCommon .rp-table thead th {
+    text-align: center;
+}
+
+:not(..jp-RenderedHTMLCommon) .rp-table tbody td,
+:not(..jp-RenderedHTMLCommon) .rp-table tbody th {
+    font-size: 9pt;
+    border-top-style: DOTTED;
+    border-bottom-style: DOTTED;
+}
+  
+.rp-table.rp-table-default,
+.rp-table.rp-table-default td,
+.rp-table.rp-table-default th {
+    border-color: #00f;
+}
+  
+.rp-table.rp-table-default thead td,
+.rp-table.rp-table-default thead th {
+    background-color: #293677;
+    color: #fff;
+}
+  
+.rp-table.rp-table-default tfoot td,
+.rp-table.rp-table-default tfoot th {
+    background-color: #cfe2f3;
+    color: #000;
+}
+
+.rp-table .no-border {
+    border: none;
+}
+
+.rp-table .highlight {
+    background-color: #c9daf7;
+    color: black;
+}
+
+.text-left,
+.jp-RenderedHTMLCommon .text-left {
+    text-align: left;
+}
+
+.text-right,
+.jp-RenderedHTMLCommon .text-right {
+    text-align: right;
+}
+
+.text-center,
+.jp-RenderedHTMLCommon .text-center {
+    text-align: center;
+}
+
+.nowrap,
+.jp-RenderedHTMLCommon .nowrap {
+    white-space: nowrap;
+}
