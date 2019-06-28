@@ -10,9 +10,9 @@ class EnvironParser:
         self.year_fmt = year_fmt
 
         self._datetime_options = [
-            ('DATE', date_fmt),
-            ('MONTH', month_fmt),
-            ('YEAR', year_fmt),
+            ('REPORT_DATE', date_fmt),
+            ('REPORT_MONTH', month_fmt),
+            ('REPORT_YEAR', year_fmt),
         ]
 
         self._range_options = [

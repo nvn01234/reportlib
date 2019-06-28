@@ -1,10 +1,10 @@
 import os
-from os.path import dirname
+from os.path import dirname, exists, join
+import json
 
-# noinspection PyUnresolvedReferences
-import datalabframework as dlf
 import htmlmin
 import yaml
+from IPython.display import display, HTML
 
 from reportlib.utils.environ import EnvironParser
 from reportlib.utils.mailing import send_email
@@ -16,31 +16,35 @@ patch()
 
 class Generator:
     template_name = 'base/base.html'
+    styles = ['base/styles.css', 'styles.css']
 
     def __init__(self):
-        print("Parsing environment")
-        self.options = EnvironParser().parse()
-
-        print("Loading engine")
-        self.engine = self._load_project(self.options)
-
-        self.template = template_loader.get_template(self.template_name)
         self.context = {
             'title': '',
-            'tables': [],
             'extras': {},
+            'styles': [],
+            'tables': [],
         }
+        self.options = EnvironParser().parse()
+        
+        self.template = template_loader.get_template(self.template_name)
+        for path in self.styles:
+            for template_folder in template_loader.env.loader.searchpath:
+                _path = join(template_folder, path)
+                if exists(_path):
+                    with open(_path, 'r') as f:
+                        self.context['styles'].append(f.read())
+                    break
 
-    def _load_project(self, options):
-        dlf.project.load(options.get('METADATA_PROFILE', 'default'))
-        return dlf.project.engine()
+    def add_table(self, style, context):
+        self.context['tables'].append({
+            'style': style,
+            'context': context,
+        })
 
     def run(self):
-        print("Preparing data")
-        self.prepare_data()
-
-        print("Rendering html")
         html_string = self.render_html()
+        display(HTML(html_string))
 
         self.write_to_file(html_string)
         self.send_email(html_string)
@@ -48,8 +52,8 @@ class Generator:
     def write_to_file(self, html_string):
         output_path = self.options.get('HTML_OUTPUT_PATH')
         if output_path:
-            print("Writing html to file")
-            os.makedirs(dirname(os.path.abspath(output_path)), exist_ok=True)
+            output_path = os.path.abspath(output_path)
+            os.makedirs(dirname(output_path), exist_ok=True)
             with open(output_path, 'w') as f:
                 f.write(html_string)
 
@@ -60,14 +64,9 @@ class Generator:
             with open(email_cfg_path, 'r') as f:
                 email_cfgs = yaml.load(f)
             if email_env in email_cfgs:
-                print("Sending email")
                 send_email(email_cfgs[email_env], html_string)
             else:
-                print(f"email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
-
-    def prepare_data(self):
-        """ Update self.context """
-        raise NotImplementedError()
+                print(f"ERROR: email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
 
     def render_html(self):
         html_string = self.template.render(self.context)

@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     {% block styles %}
-        {% include 'base/styles.html' %}
+        {% for style in styles %}
+          <style>{{ style | safe }}</style>
+        {% endfor %}
     {% endblock %}
 </head>
 <body style="padding: 15px">
@@ -26,7 +28,7 @@
             {% block tables %}
                 {% if tables %}
                     {% for table in tables %}
-                        {{ table | safe }}
+                        {{ table.style.render(**table.context) | safe }}
                     {% endfor %}
                 {% endif %}
             {% endblock %}
