@@ -4,11 +4,10 @@ Generator HTML from pandas via Jinja2
 # Usage
 ## Project structure
 ```
-root
- |-templates
- |  |-table_1.html
- |  |-report.html
+root (or root/src)
  |-report.py
+ |-email_config.yml
+ |-metadata.yml
  ...
 ```
 
@@ -16,85 +15,63 @@ root
 ```python
 """report.py"""
 
+import os
 import pandas as pd
 import numpy as np
-from reportlib import Generator
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
+
+from reportlib import Generator, EnvironParser
+
+# Update environ when run in jupyter. Comment this code when run via pipeline
+os.environ.update({
+    'PYSPARK_PYTHON': '/opt/conda/bin/python',
+    'PYSPARK_DRIVER_PYTHON': '/opt/conda/bin/python',
+    'REPORT_DATE': '2019-06-30',
+    'HTML_OUTPUT_PATH': 'report_output.html',  # Export output to file
+    'EMAIL_CONFIG_PATH': 'email_config.yml',  # Send output to somebody via email
+    'EMAIL_ENV': 'dev',  # Provided env in `email_config.yml`
+})
+
+# Parse options from env
+options = EnvironParser().parse()
+report_date = options.get('REPORT_DATE', datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1))
 
 # Prepare data
 df = pd.DataFrame(np.random.randn(8, 4))
 
-generator = Generator(
-    context={
-        # anything you wanna use in report.html and table_1.html
-        'title': 'Report name',  # (Optional) Report name
-        'extras': {},  # (Optional) Extra information, display just below the report name
-        # ... Other contexts
-    },
-    # template_name='custom_template.html',  # (Optional) Your custom HTML template. Default: 'base/base.html'
-)
+# Initial generator
+generator = Generator(options)
+
+# Styling data
+style = df.style
+style.add_class('bold highlight', indexes=list(df.index)[0:1], columns=[df.index] + df.columns)  # Bold and Highlight some row by using class `highlight`
+style.add_class('text-right', columns=df.columns)  # Align right columns
 
 # Add tables
-generator.add_table(
-    df=df,
-    # template_name='custom_table.html',  # (Optional) Your custom template for this table. Default: df.to_html()
-    # ... Other kwargs for df.to_html() if you dont use template_name
-)
+generator.add_table(style)
 
-# Render html only
-html_string = generator.render_html()
-
-# Render html and write to file
-html_string = generator.render_html(output_path='output.html')
-
-# Render html and send email using tkmail
-email_config = {
-    'smtp': {
-        'username': '',
-        'pwd': '',
-    },
-    'subject': '',
-    'from': '',
-    'to': '',
-    'cc': [],
-    'files': [],  # (optional) Absolute paths of your attachments
-}
-html_string = generator.render_html(email_config=email_config)
+# Run generator
+generator.run()
 ```
 
-```html
-<!-- An example of custom_template.html -->
-{% extends 'base/base.html' %}
 
-<!-- Add custom styles but keep base styles -->
-{% block styles %}
-    {{ block.super }}
-    <style>
-        .custom-css {
-            
-        }    
-    </style>
-{% endblock %}
-```
-
-```html
-<!-- An example of custom_table.html -->
-<table>
-    <thead>
-        <tr>
-            <th>{{ data.index.name | default('', true) }}</th>
-            {% for column in data.columns %}
-                <th>{{ column }}</th>
-            {% endfor %}
-        </tr>
-    </thead>
-    <tbody>
-        {% for row in data.itertuples() %}
-            <tr>
-                {% for cell in row|list %}
-                    <td>{{ cell }}</td>
-                {% endfor %}
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
+```yaml
+# This is `dev` env
+dev: 
+  smtp:
+    username: 'your.email@your.domain'
+    pwd: 'yourpassword'
+  from: 'From'  
+  subject: 'Report Demo - {REPORT_DATE:%d/%m/%Y}'  # Report Demo - 30/06/2019
+  to: 
+    - 'you@your.domain'
+  cc:
+    - 'your.boss@your.domain'
+  bcc:
+    - 'some.body@other.domain'
+  files:
+    - 'relative_path/some_attachtments.txt'
+    - '/home/users/you/absolute_path/'
+# ... Your other env
 ```

@@ -1,5 +1,7 @@
 from uuid import uuid1
+from decimal import Decimal
 
+import numpy as np
 import pandas.core.common as com
 from IPython.display import display, HTML
 from pandas import DataFrame, get_option, Index
@@ -19,6 +21,40 @@ def patch_pandas():
 
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
+    
+    @staticmethod
+    def format_attr(pair):
+        return '{key}="{value}"'.format(**pair)
+    
+    def _number_formatter(self, divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
+        postfix = '%' if percentage else ''
+        precision_fmt = '.%df' % precision if precision is not None else ''
+        def formatter(x):
+            if fillna is not None and x == np.nan:
+                return fillna
+            if fillzero is not None and x == 0:
+                return fillzero
+            if isinstance(x, (int, float, complex, Decimal, np.number)):
+                if divisor is not None:
+                    x /= divisor
+                return ('{:,%s}%s' % (precision_fmt, postfix)).format(x)
+            else:
+                return x
+        return formatter
+      
+    def format_number(self, indexes=None, columns=None, **kwargs):
+        if indexes is None and columns is not None:
+            subset = columns
+        elif indexes is not None and columns is None:
+            subset = (indexes, self.data.columns)
+        elif indexes is not None and columns is not None:
+            subset = (indexes, columns)
+        else:
+            subset = None
+            
+        formatter = self._number_formatter(**kwargs)
+        return self.format(formatter, subset=subset)
+                
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -64,7 +100,7 @@ class Styler(BaseStyler):
         
     def render(self, **kwargs):
         if 'table_attributes' not in kwargs:
-            kwargs['table_attributes'] = 'class="rp-table"'
+            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default"})
         return super().render(**kwargs)
       
     def _translate(self):
@@ -86,9 +122,6 @@ class Styler(BaseStyler):
         DATA_CLASS = "data"
         BLANK_CLASS = "blank"
         BLANK_VALUE = ""
-
-        def format_attr(pair):
-            return "{key}={value}".format(**pair)
 
         # for sparsifying a MultiIndex
         idx_lengths = _get_level_lengths(self.index)
@@ -145,7 +178,7 @@ class Styler(BaseStyler):
                     colspan = col_lengths.get((r, c), 0)
                     if colspan > 1:
                         es["attributes"] = [
-                            format_attr({"key": "colspan", "value": colspan})
+                            self.format_attr({"key": "colspan", "value": colspan})
                         ]
                     row_es.append(es)
                 head.append(row_es)
@@ -189,7 +222,7 @@ class Styler(BaseStyler):
                 rowspan = idx_lengths.get((c, r), 0)
                 if rowspan > 1:
                     es["attributes"] = [
-                        format_attr({"key": "rowspan", "value": rowspan})
+                        self.format_attr({"key": "rowspan", "value": rowspan})
                     ]
                 row_es.append(es)
 

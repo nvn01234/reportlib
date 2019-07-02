@@ -6,7 +6,6 @@ import htmlmin
 import yaml
 from IPython.display import display, HTML
 
-from reportlib.utils.environ import EnvironParser
 from reportlib.utils.mailing import send_email
 from reportlib.utils.monkey_patch import patch
 from reportlib.utils.templating import template_loader
@@ -18,23 +17,14 @@ class Generator:
     template_name = 'base/base.html'
     styles = ['base/styles.css', 'styles.css']
 
-    def __init__(self):
+    def __init__(self, options):
         self.context = {
             'title': '',
             'extras': {},
-            'styles': [],
             'tables': [],
         }
-        self.options = EnvironParser().parse()
-        
-        self.template = template_loader.get_template(self.template_name)
-        for path in self.styles:
-            for template_folder in template_loader.env.loader.searchpath:
-                _path = join(template_folder, path)
-                if exists(_path):
-                    with open(_path, 'r') as f:
-                        self.context['styles'].append(f.read())
-                    break
+        self.options = options
+        self.attactments = []
 
     def add_table(self, style, context):
         self.context['tables'].append({
@@ -43,6 +33,17 @@ class Generator:
         })
 
     def run(self):
+        self.template = template_loader.get_template(self.template_name)
+        
+        self.context['styles'] = []
+        for path in self.styles:
+            for template_folder in template_loader.env.loader.searchpath:
+                _path = join(template_folder, path)
+                if exists(_path):
+                    with open(_path, 'r') as f:
+                        self.context['styles'].append(f.read())
+                    break
+      
         html_string = self.render_html()
         display(HTML(html_string))
 
@@ -62,9 +63,16 @@ class Generator:
         email_env = self.options.get('EMAIL_ENV')
         if email_cfg_path and email_env:
             with open(email_cfg_path, 'r') as f:
-                email_cfgs = yaml.load(f)
+                email_cfgs = yaml.load(f, Loader=yaml.FullLoader)
             if email_env in email_cfgs:
-                send_email(email_cfgs[email_env], html_string)
+                email_cfg = email_cfgs[email_env]
+                email_cfg['subject'] = email_cfg['subject'].format(**self.options)
+                if 'files' in email_cfg:
+                    files = []
+                    for path in email_cfg:
+                        files.append(os.path.abspath(path))
+                    email_cfg['files'] = files
+                send_email(email_cfg, html_string)
             else:
                 print(f"ERROR: email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
 
