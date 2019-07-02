@@ -67,11 +67,6 @@ class Generator:
             if email_env in email_cfgs:
                 email_cfg = email_cfgs[email_env]
                 email_cfg['subject'] = email_cfg['subject'].format(**self.options)
-                if 'files' in email_cfg:
-                    files = []
-                    for path in email_cfg:
-                        files.append(os.path.abspath(path))
-                    email_cfg['files'] = files
                 send_email(email_cfg, html_string)
             else:
                 print(f"ERROR: email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
