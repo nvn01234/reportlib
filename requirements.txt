@@ -2,7 +2,6 @@ backcall==0.1.0
 colorama==0.4.1
 css-html-js-minify==2.5.5
 decorator==4.4.0
-htmlmin==0.1.12
 ipython==7.5.0
 ipython-genutils==0.2.0
 jedi==0.14.0

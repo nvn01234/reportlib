@@ -2,7 +2,6 @@ import os
 from os.path import dirname, exists, join
 from uuid import uuid4
 
-import htmlmin
 import yaml
 from IPython.display import display, HTML
 from css_html_js_minify import html_minify, css_minify
@@ -76,17 +75,6 @@ class Generator:
 
     def render_html(self):
         html_string = self.template.render(self.context)
-        html_string = htmlmin.minify(
-            html_string,
-            remove_comments=True,
-            remove_empty_space=True,
-            reduce_boolean_attributes=True,
-            reduce_empty_attributes=True,
-            remove_optional_attribute_quotes=True,
-            convert_charrefs=True,
-        )
-        html_string_2 = html_minify(html_string)
-        if len(html_string_2) < len(html_string):
-            print('Use html_minify(html_string) is better')
+        html_string = html_minify(html_string)
         return html_string
 
