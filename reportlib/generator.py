@@ -1,11 +1,11 @@
 import os
 from os.path import dirname, exists, join
-import json
 from uuid import uuid4
 
 import htmlmin
 import yaml
 from IPython.display import display, HTML
+from css_html_js_minify import html_minify, css_minify
 
 from reportlib.utils.mailing import send_email
 from reportlib.utils.monkey_patch import patch
@@ -42,7 +42,9 @@ class Generator:
                 _path = join(template_folder, path)
                 if exists(_path):
                     with open(_path, 'r') as f:
-                        self.context['styles'].append(f.read())
+                        css = f.read()
+                        css = css_minify(css)
+                        self.context['styles'].append(css)
                     break
       
         html_string = self.render_html()
@@ -83,5 +85,8 @@ class Generator:
             remove_optional_attribute_quotes=True,
             convert_charrefs=True,
         )
+        html_string_2 = html_minify(html_string)
+        if len(html_string_2) < len(html_string):
+            print('Use html_minify(html_string) is better')
         return html_string
 
