@@ -27,10 +27,6 @@
     background: #e1f5fe;
 }
 
-.rp-table.rp-table-striped tbody tr:nth-child(even) {
-    background: #f5f5f5;
-}
-
 .rp-table thead th,
 .jp-RenderedHTMLCommon .rp-table thead th {
     text-align: center;
@@ -68,7 +64,7 @@
     border-bottom-style: DOTTED;
 }
 
-.rp-table tbody tr:last-child {
+.rp-table tbody {
     border-bottom-style: SOLID;
     border-bottom-width: 1px;
 }

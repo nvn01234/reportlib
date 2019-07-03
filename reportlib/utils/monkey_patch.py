@@ -26,17 +26,20 @@ class Styler(BaseStyler):
     def format_attr(pair):
         return '{key}="{value}"'.format(**pair)
     
-    def _number_formatter(self, divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
+    @staticmethod
+    def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
         postfix = '%' if percentage else ''
         precision_fmt = '.%df' % precision if precision is not None else ''
         def formatter(x):
             if fillna is not None and x == np.nan:
                 return fillna
-            if fillzero is not None and x == 0:
-                return fillzero
             if isinstance(x, (int, float, complex, Decimal, np.number)):
                 if divisor is not None:
                     x /= divisor
+                if precision is not None:
+                    x = round(x, precision)
+                if fillzero is not None and x == 0:
+                    return fillzero
                 return ('{:,%s}%s' % (precision_fmt, postfix)).format(x)
             else:
                 return x
@@ -55,7 +58,6 @@ class Styler(BaseStyler):
         formatter = self._number_formatter(**kwargs)
         return self.format(formatter, subset=subset)
                 
-    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.cell_context = {}
