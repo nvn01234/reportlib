@@ -2,9 +2,10 @@ import os
 from os.path import dirname, exists, join
 from uuid import uuid4
 
+import htmlmin
 import yaml
 from IPython.display import display, HTML
-from css_html_js_minify import html_minify, css_minify
+from css_html_js_minify import css_minify
 
 from reportlib.utils.mailing import send_email
 from reportlib.utils.monkey_patch import patch
@@ -75,6 +76,14 @@ class Generator:
 
     def render_html(self):
         html_string = self.template.render(self.context)
-        html_string = html_minify(html_string)
+        html_string = htmlmin.minify(
+            html_string,
+            remove_comments=True,
+            remove_empty_space=True,
+            reduce_boolean_attributes=True,
+            reduce_empty_attributes=True,
+            remove_optional_attribute_quotes=True,
+            convert_charrefs=True,
+        )
         return html_string
 
