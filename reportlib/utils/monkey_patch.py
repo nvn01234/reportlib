@@ -1,11 +1,14 @@
 from uuid import uuid1
 from decimal import Decimal
+from itertools import product
 
 import numpy as np
 import pandas.core.common as com
 from IPython.display import display, HTML
 from pandas import DataFrame, get_option, Index
-from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible
+from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible, _maybe_wrap_formatter
+from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
+from pandas.api.types import is_dict_like
 
 from reportlib.utils.templating import template_loader
 
@@ -45,47 +48,96 @@ class Styler(BaseStyler):
                 return x
         return formatter
       
-    def format_number(self, indexes=None, columns=None, **kwargs):
-        if indexes is None and columns is not None:
-            subset = columns
-        elif indexes is not None and columns is None:
-            subset = (indexes, self.data.columns)
-        elif indexes is not None and columns is not None:
-            subset = (indexes, columns)
-        else:
-            subset = None
-            
+    def format_number(self, subset=None, **kwargs):          
         formatter = self._number_formatter(**kwargs)
         return self.format(formatter, subset=subset)
+      
+    def format(self, formatter, subset=None):
+        """
+        Format the text display value of cells.
+
+        .. versionadded:: 0.18.0
+
+        Parameters
+        ----------
+        formatter : str, callable, or dict
+        subset : IndexSlice
+            An argument to ``DataFrame.loc`` that restricts which elements
+            ``formatter`` is applied to.
+
+        Returns
+        -------
+        self : Styler
+
+        Notes
+        -----
+
+        ``formatter`` is either an ``a`` or a dict ``{column name: a}`` where
+        ``a`` is one of
+
+        - str: this will be wrapped in: ``a.format(x)``
+        - callable: called with the value of an individual cell
+
+        The default display value for numeric values is the "general" (``g``)
+        format with ``pd.options.display.precision`` precision.
+
+        Examples
+        --------
+
+        >>> df = pd.DataFrame(np.random.randn(4, 2), columns=['a', 'b'])
+        >>> df.style.format("{:.2%}")
+        >>> df['c'] = ['a', 'b', 'c', 'd']
+        >>> df.style.format({'c': str.upper})
+        """
+        if subset is None:
+            row_locs = range(len(self.data))
+            col_locs = range(len(self.data.columns))
+        else:
+            subset = _non_reducing_slice(subset)
+            sub_df = self.data.loc[subset]
+            row_locs = self.data.index.get_indexer_for(sub_df.index)
+            col_locs = self.data.columns.get_indexer_for(sub_df.columns)
+
+        if is_dict_like(formatter):
+            for col, col_formatter in formatter.items():
+                # formatter must be callable, so '{}' are converted to lambdas
+                col_formatter = _maybe_wrap_formatter(col_formatter)
+                col_num = self.data.columns.get_indexer_for([col])[0]
+
+                for row_num in row_locs:
+                    self._display_funcs[(row_num, col_num)] = col_formatter
+        else:
+            # single scalar to format all cells with
+            locs = product(*(row_locs, col_locs))
+            for i, j in locs:
+                formatter = _maybe_wrap_formatter(formatter)
+                self._display_funcs[(i, j)] = formatter
+        return self
                 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.cell_context = {}
 
-    def add_class(self, class_name, indexes=None, columns=None):
+    def add_class(self, class_name, subset=None):
         n_rlvls = self.data.index.nlevels
         rlabels = self.data.index.tolist()
 
         if n_rlvls == 1:
             rlabels = [[x] for x in rlabels]
+            
+        if subset is None:
+            row_locs = range(len(self.data))
+            col_locs = range(len(self.data.columns))
+        else:
+            subset = _non_reducing_slice(subset)
+            sub_df = self.data.loc[subset]
+            row_locs = self.data.index.get_indexer_for(sub_df.index)
+            col_locs = self.data.columns.get_indexer_for(sub_df.columns)
 
-        if indexes is None:
-            indexes = list(self.data.index)
-        if columns is None:
-            columns = [self.data.index] + list(self.data.columns)
-
-        for column in columns:
-            for index in indexes:
-                for r, idx in enumerate(self.data.index):
-                    if idx == index:
-                        if isinstance(column, Index):
-                            for c, value in enumerate(rlabels[r]):
-                                if value == index:
-                                    self._add_class('row_heading', r, c, class_name)
-                        else:
-                            for c, col in enumerate(self.data.columns):
-                                if col == column:
-                                    self._add_class('data', r, c, class_name)
+        locs = product(*(row_locs, col_locs))
+        for r, c in locs:
+            self._add_class('data', r, c, class_name)
+            
         return self
 
     def _add_class(self, key, r, c, class_name):
@@ -102,7 +154,7 @@ class Styler(BaseStyler):
         
     def render(self, **kwargs):
         if 'table_attributes' not in kwargs:
-            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default rp-table-hover rp-table-striped"})
+            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default rp-table-hover"})
         return super().render(**kwargs)
       
     def _translate(self):
