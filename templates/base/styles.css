@@ -16,6 +16,21 @@
     min-height: 14px
 }
 
+
+
+.rp-table.rp-table-hover tbody tr:hover,
+.rp-table.rp-table-hover tbody tr:hover td,
+.rp-table.rp-table-hover tbody tr:hover th,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover td,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover th {
+    background: #e1f5fe;
+}
+
+.rp-table.rp-table-striped tbody tr:nth-child(even) {
+    background: #f5f5f5;
+}
+
 .rp-table thead th,
 .jp-RenderedHTMLCommon .rp-table thead th {
     text-align: center;
@@ -57,13 +72,13 @@
     border-bottom-style: SOLID;
     border-bottom-width: 1px;
 }
-  
+
 .rp-table.rp-table-default,
 .rp-table.rp-table-default td,
 .rp-table.rp-table-default th {
-    border-color: #00f;
+    border-color: blue;
 }
-  
+   
 .rp-table.rp-table-default thead td,
 .rp-table.rp-table-default thead th {
     background-color: #293677;
@@ -85,9 +100,10 @@
     color: black;
 }
 
-.rp-table td.empty,
-.rp-table th.empty {
+.rp-table td.empty-row,
+.rp-table th.empty-row {
     height: 14px;
+    background: white;
 }
 
 .text-left,

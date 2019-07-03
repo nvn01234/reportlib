@@ -100,7 +100,7 @@ class Styler(BaseStyler):
         
     def render(self, **kwargs):
         if 'table_attributes' not in kwargs:
-            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default"})
+            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default rp-table-hover rp-table-striped"})
         return super().render(**kwargs)
       
     def _translate(self):
@@ -153,8 +153,7 @@ class Styler(BaseStyler):
 
             # ... except maybe the last for columns.names
             name = self.data.columns.names[r]
-            cs = [BLANK_CLASS if name is None else INDEX_NAME_CLASS,
-                  "level{lvl}".format(lvl=r)]
+            cs = []
             name = BLANK_VALUE if name is None else name
             row_es.append({"type": "th",
                            "value": name,
@@ -164,8 +163,7 @@ class Styler(BaseStyler):
 
             if clabels:
                 for c, value in enumerate(clabels[r]):
-                    cs = [COL_HEADING_CLASS, "level{lvl}".format(lvl=r),
-                          "col{col}".format(col=c)]
+                    cs = []
                     cs.extend(cell_context.get(
                         "col_headings", {}).get(r, {}).get(c, []))
                     es = {
@@ -207,8 +205,7 @@ class Styler(BaseStyler):
         for r, idx in enumerate(self.data.index):
             row_es = []
             for c, value in enumerate(rlabels[r]):
-                rid = [ROW_HEADING_CLASS, "level{lvl}".format(lvl=c),
-                       "row{row}".format(row=r)]
+                rid = []
                 rid.extend(cell_context.get("row_heading", {}).get(r, {}).get(c, []))
                 es = {
                     "type": "th",
@@ -227,8 +224,7 @@ class Styler(BaseStyler):
                 row_es.append(es)
 
             for c, col in enumerate(self.data.columns):
-                cs = [DATA_CLASS, "row{row}".format(row=r),
-                      "col{col}".format(col=c)]
+                cs = []
                 cs.extend(cell_context.get("data", {}).get(r, {}).get(c, []))
                 formatter = self._display_funcs[(r, c)]
                 value = self.data.iloc[r, c]

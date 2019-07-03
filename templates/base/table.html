@@ -1,23 +1,50 @@
 {% extends 'html.tpl' %}
 
-{%- block thead %}
-<thead>
-    {%- block before_head_rows %}{% endblock %}
-    {% if head is string %}
-        {% include head %}
-    {% else %}
-        {%- for r in head %}
-        {%- block head_tr scoped %}
-        <tr>
-            {%- for c in r %}
-            {%- if c.is_visible != False %}
-            <{{ c.type }} class="{{c.class}}" {{ c.attributes|join(" ") }}>{{c.value}}</{{ c.type }}>
-            {%- endif %}
+{%- block table %}
+  <table {% if table_attributes %}{{ table_attributes }}{% endif %}>
+  {%- block caption %}
+    {%- if caption -%}
+        <caption>{{caption}}</caption>
+    {%- endif -%}
+  {%- endblock caption %}
+  {%- block thead %}
+    <thead>
+        {%- block before_head_rows %}{% endblock %}
+        {% if head is string %}
+            {% include head %}
+        {% else %}
+            {%- for r in head %}
+              {%- block head_tr scoped %}
+                <tr>
+                    {%- for c in r %}
+                    {%- if c.is_visible != False %}
+                    <{{ c.type }} class="{{c.class}}" {{ c.attributes|join(" ") }}>{{c.value}}</{{ c.type }}>
+                    {%- endif %}
+                    {%- endfor %}
+                </tr>
+              {%- endblock head_tr %}
             {%- endfor %}
-        </tr>
-        {%- endblock head_tr %}
+        {% endif %}
+        {%- block after_head_rows %}{% endblock %}
+    </thead>
+  {%- endblock thead %}
+  {%- block tbody %}
+    <tbody>
+        {% block before_rows %}{% endblock before_rows %}
+        {% for r in body %}
+          {% block tr scoped %}
+            <tr>
+                {% for c in r %}
+                {% if c.is_visible != False %}
+                <{{ c.type }} class="{{ c.class }}" {{ c.attributes|join(" ") }}>{{ c.display_value }}</{{ c.type }}>
+                {% endif %}
+                {%- endfor %}
+            </tr>
+          {% endblock tr %}
         {%- endfor %}
-    {% endif %}
-    {%- block after_head_rows %}{% endblock %}
-</thead>
-{%- endblock thead %}
+        {%- block after_rows %}{%- endblock after_rows %}
+    </tbody>
+  {%- endblock tbody %}
+  </table>
+{%- endblock table %}
+

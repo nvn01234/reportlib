@@ -1,7 +1,4 @@
-<!DOCTYPE html>
-<html>
 <head>
-    <meta charset="UTF-8">
     {% block styles %}
         {% for style in styles %}
           <style>{{ style | safe }}</style>
@@ -10,7 +7,6 @@
 </head>
 <body style="padding: 15px">
     {% block body %}
-        <div style="min-width: 1000px; overflow-x: auto; padding:15px;">
             {% block title %}
                 {% if title %}
                     <h1>{{ title }}</h1>
@@ -32,7 +28,5 @@
                     {% endfor %}
                 {% endif %}
             {% endblock %}
-        </div>
     {% endblock %}
 </body>
-</html>

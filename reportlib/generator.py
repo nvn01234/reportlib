@@ -1,6 +1,7 @@
 import os
 from os.path import dirname, exists, join
 import json
+from uuid import uuid4
 
 import htmlmin
 import yaml
@@ -66,7 +67,7 @@ class Generator:
                 email_cfgs = yaml.load(f, Loader=yaml.FullLoader)
             if email_env in email_cfgs:
                 email_cfg = email_cfgs[email_env]
-                email_cfg['subject'] = email_cfg['subject'].format(**self.options)
+                email_cfg['subject'] = email_cfg['subject'].format(uuid4=uuid4(), **self.options)
                 send_email(email_cfg, html_string)
             else:
                 print(f"ERROR: email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
