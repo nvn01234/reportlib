@@ -45,8 +45,8 @@ generator = Generator(options)
 
 # Styling data
 style = df.style
-style.add_class('bold highlight', subset=pd.IndexSlice[0:1, df.columns])  # Bold and Highlight some row by using class `highlight`
-style.add_class('text-right', columns=df.columns)  # Align right columns
+style.add_class('bold highlight', subset=pd.IndexSlice[0:1, style.data.columns])  # Bold and Highlight some row by using class `highlight`
+style.add_class('text-right', columns=style.data.columns)  # Align right columns
 
 # Add tables
 generator.add_table(style)
