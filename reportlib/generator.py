@@ -27,10 +27,10 @@ class Generator:
         self.options = options
         self.attactments = []
 
-    def add_table(self, style, context):
+    def add_table(self, style, context=None):
         self.context['tables'].append({
             'style': style,
-            'context': context,
+            'context': context or {},
         })
 
     def run(self):

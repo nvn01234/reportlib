@@ -38,14 +38,14 @@ options = EnvironParser().parse()
 report_date = options.get('REPORT_DATE', datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - relativedelta(days=1))
 
 # Prepare data
-df = pd.DataFrame(np.random.randn(8, 4))
+df = pd.DataFrame(np.random.randn(8, 4), index=['index'], columns=['a', 'b', 'c', 'd'])
 
 # Initial generator
 generator = Generator(options)
 
 # Styling data
 style = df.style
-style.add_class('bold highlight', indexes=list(df.index)[0:1], columns=[df.index] + df.columns)  # Bold and Highlight some row by using class `highlight`
+style.add_class('bold highlight', subset=pd.IndexSlice[0:1, df.columns])  # Bold and Highlight some row by using class `highlight`
 style.add_class('text-right', columns=df.columns)  # Align right columns
 
 # Add tables
