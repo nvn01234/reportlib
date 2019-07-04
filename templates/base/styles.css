@@ -25,6 +25,7 @@
 .jp-RenderedHTMLCommon .rp-table tbody tr:hover td,
 .jp-RenderedHTMLCommon .rp-table tbody tr:hover th {
     background: #e1f5fe;
+    color: black;
 }
 
 .rp-table thead th,
@@ -68,12 +69,6 @@
     border-bottom-style: SOLID;
     border-bottom-width: 1px;
 }
-
-.rp-table.rp-table-default,
-.rp-table.rp-table-default td,
-.rp-table.rp-table-default th {
-    border-color: blue;
-}
    
 .rp-table.rp-table-default thead td,
 .rp-table.rp-table-default thead th {
@@ -94,12 +89,6 @@
 .rp-table .highlight {
     background-color: #c9daf7;
     color: black;
-}
-
-.rp-table td.empty-row,
-.rp-table th.empty-row {
-    height: 14px;
-    background: white;
 }
 
 .text-left,

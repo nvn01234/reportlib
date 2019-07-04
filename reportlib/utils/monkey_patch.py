@@ -50,7 +50,7 @@ class Styler(BaseStyler):
       
     def format_number(self, subset=None, **kwargs):          
         formatter = self._number_formatter(**kwargs)
-        return self.format(formatter, subset=subset)
+        return self.add_class('text-right', subset=subset).format(formatter, subset=subset)
       
     def format(self, formatter, subset=None):
         """

@@ -14,6 +14,8 @@ class EnvironParser:
             ('REPORT_MONTH', month_fmt),
             ('REPORT_YEAR', year_fmt),
         ]
+        
+        self._bool_options = ['REVERSE']
 
         self._range_options = [
             ('DATE_RANGE', date_fmt, rrule.DAILY),
@@ -29,11 +31,17 @@ class EnvironParser:
         for key, fmt in self._datetime_options:
             if key in environ:
                 options[key] = datetime.strptime(environ[key], fmt)
+        
+        for key in self._bool_options:
+            if key in environ:
+                options[key] = bool(environ[key])
 
         for key, fmt, freq in self._range_options:
             if key in environ:
                 start, end = map(lambda s: datetime.strptime(s, fmt), environ[key].split(',', 1))
                 options[key] = list(rrule.rrule(freq, dtstart=start, until=end))
+                if options.get('REVERSE'):
+                    options[key] = options[key][::-1]
 
         for key in self._copy_options:
             if key in environ:
