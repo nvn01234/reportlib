@@ -1,15 +1,14 @@
-import os
 import setuptools
 
-with open(os.path.join(os.path.dirname(__file__), "README.md"), "r") as fh:
+with open("README.md", "r") as fh:
     long_description = fh.read()
 
-with open(os.path.join(os.path.dirname(__file__), 'requirements.txt')) as f:
+with open('requirements.txt', 'r') as f:
     required = f.read().splitlines()
 
 setuptools.setup(
     name='reportlib',
-    version='1.0.1',
+    version='1.0.2',
     author="nhat.nv",
     author_email="nhat.nv@teko.vn",
     description="Generator HTML from pandas via Jinja2",
