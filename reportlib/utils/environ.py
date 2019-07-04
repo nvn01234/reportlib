@@ -1,5 +1,5 @@
 from os import environ
-from datetime import datetime
+from datetime import datetime, timedelta
 from dateutil import rrule
 
 
@@ -31,6 +31,8 @@ class EnvironParser:
         for key, fmt in self._datetime_options:
             if key in environ:
                 options[key] = datetime.strptime(environ[key], fmt)
+            else:
+                options[key] = datetime.strptime((datetime.now() - timedelta(days=1)).strftime(fmt), fmt)
         
         for key in self._bool_options:
             if key in environ:
