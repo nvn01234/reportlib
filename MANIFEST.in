@@ -1,1 +1,2 @@
 include requirements.txt
+include reportlib/utils/templating/templates/base *

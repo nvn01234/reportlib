@@ -6,9 +6,11 @@ with open("README.md", "r") as fh:
 with open('requirements.txt', 'r') as f:
     required = f.read().splitlines()
 
+files = ["utils/templating/templates/base/*"]
+
 setuptools.setup(
     name='reportlib',
-    version='1.0.5',
+    version='1.0.6',
     author="nhat.nv",
     author_email="nhat.nv@teko.vn",
     description="Generator HTML from pandas via Jinja2",
@@ -16,6 +18,7 @@ setuptools.setup(
     long_description_content_type="text/markdown",
     url="https://git.teko.vn/data/libs/reportlib",
     packages=setuptools.find_packages(),
+    package_data={'reportlib': files},
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
