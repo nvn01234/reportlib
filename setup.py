@@ -1,9 +1,10 @@
+import os
 import setuptools
 
-with open("README.md", "r") as fh:
+with open(os.path.join(__file__, "README.md"), "r") as fh:
     long_description = fh.read()
 
-with open('requirements.txt') as f:
+with open(os.path.join(__file__, 'requirements.txt')) as f:
     required = f.read().splitlines()
 
 setuptools.setup(
