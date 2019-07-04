@@ -10,7 +10,7 @@ __all__ = ['template_loader']
 class TemplateLoader:
     def __init__(self):
         template_dirs = {
-            join(dirname(dirname(dirname(__file__))), 'templates'),
+            join(dirname(__file__), 'templates'),
             join(os.getcwd(), 'templates'),
             join(dirname(pd.__file__), 'io', 'formats', 'templates'),
         }
