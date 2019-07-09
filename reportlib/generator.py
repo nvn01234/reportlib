@@ -31,7 +31,7 @@ class Generator:
             'style': style,
             'context': context,
         })
-        style.show(context)
+        style.show(**context)
         
     def add_grouped_table(self, tables):
         for i, table in enumerate(tables):
