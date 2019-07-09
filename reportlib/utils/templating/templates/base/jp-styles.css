@@ -1,0 +1,70 @@
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {
+    table-layout: auto;
+    font-family: Tahoma, sans-serif;
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover td,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover th {
+    background: #e1f5fe;
+    color: black;
+}
+
+.jp-RenderedHTMLCommon .rp-table thead th,
+.jp-RenderedHTMLCommon .rp-table thead th {
+    text-align: center;
+}
+
+/* Font size */
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot th,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead th {
+    font-size: unset
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody th {
+    font-size: unset;
+}
+/* Font size */
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-left {
+    text-align: left;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-right {
+    text-align: right;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-center {
+    text-align: center;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .nowrap {
+    white-space: nowrap;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .font-weight-normal {
+    font-weight: normal;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .font-style-normal {
+    font-style: normal;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .normal {
+    font-weight: normal;
+    font-style: normal;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .bold {
+    font-weight: bold;
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .italic {
+    font-style: italic;
+}

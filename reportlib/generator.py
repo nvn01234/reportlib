@@ -8,15 +8,14 @@ from IPython.display import display, HTML
 from css_html_js_minify import css_minify
 
 from reportlib.utils.mailing import send_email
-from reportlib.utils.monkey_patch import patch
+import reportlib.utils.pandas
 from reportlib.utils.templating import template_loader
-
-patch()
 
 
 class Generator:
     template_name = 'base/base.html'
     styles = ['base/styles.css', 'styles.css']
+    jp_styles = ['base/jp-styles.css', 'jp-styles.css']
 
     def __init__(self, options):
         self.context = {
@@ -48,6 +47,15 @@ class Generator:
                     break
       
         html_string = self.render_html()
+        for path in self.jp_styles:
+            for template_folder in template_loader.env.loader.searchpath:
+                _path = join(template_folder, path)
+                if exists(_path):
+                    with open(_path, 'r') as f:
+                        css = f.read()
+                        css = css_minify(css)
+                        display(HTML(f'<style>{css}</style>'))
+                    break
         display(HTML(html_string))
 
         self.write_to_file(html_string)

@@ -11,16 +11,8 @@ from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
 from pandas.api.types import is_dict_like
 
 from reportlib.utils.templating import template_loader
-
-__all__ = ['patch']
-
-
-def patch_pandas():
-    def show(self, *args, **kwargs):
-        display(HTML(self.to_html(*args, **kwargs)))
-
-    DataFrame.show = show
-
+from .cell import Cell
+from .cell_range import CellRange
 
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
@@ -117,14 +109,9 @@ class Styler(BaseStyler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.cell_context = {}
-
-    def add_class(self, class_name, subset=None):
-        n_rlvls = self.data.index.nlevels
-        rlabels = self.data.index.tolist()
-
-        if n_rlvls == 1:
-            rlabels = [[x] for x in rlabels]
-            
+        self.merged_cell_ranges = []
+        
+    def _row_col_locs_from_subset(self, subset=None):
         if subset is None:
             row_locs = range(len(self.data))
             col_locs = range(len(self.data.columns))
@@ -133,6 +120,48 @@ class Styler(BaseStyler):
             sub_df = self.data.loc[subset]
             row_locs = self.data.index.get_indexer_for(sub_df.index)
             col_locs = self.data.columns.get_indexer_for(sub_df.columns)
+        return row_locs, col_locs
+      
+    def _subset_to_cell_range(self, subset=None):
+        row_locs, col_locs = self._row_col_locs_from_subset(subset)
+        
+        min_row = min(row_locs)
+        max_row = max(row_locs)
+        min_col = min(col_locs)
+        max_col = max(col_locs)
+        if not (list(sorted(row_locs)) == list(range(min_row, max_row + 1)) and list(sorted(col_locs)) == list(range(min_col, max_col + 1))):
+            raise ValueError('subset is not a valid cell range')
+        
+        return CellRange(min_row, max_row, min_col, max_col)
+        
+    def merge_cells(self, subset=None):
+        cell_range = self._subset_to_cell_range(subset)
+        for merged_cell_range in self.merged_cell_ranges:
+            if cell_range.is_collision_with(merged_cell_range):
+                raise ValueError('Some cells in this cell range have been merged in another cell range')
+                
+        self.merged_cell_ranges.append(cell_range)
+        return self
+      
+    def unmerge_cells(self, subset=None):
+        cell_range = self._subset_to_cell_range(subset)
+        self.merged_cell_ranges = list(filter(lambda r: r != cell_range, self.merged_cell_ranges))
+        return self
+      
+    def _get_merged_cell_range(self, cell):
+        for merged_cell_range in self.merged_cell_ranges:
+            if cell.is_in_range(merged_cell_range):
+                return merged_cell_range
+        return None
+
+    def add_class(self, class_name, subset=None):
+        n_rlvls = self.data.index.nlevels
+        rlabels = self.data.index.tolist()
+
+        if n_rlvls == 1:
+            rlabels = [[x] for x in rlabels]
+            
+        row_locs, col_locs = self._row_col_locs_from_subset(subset)
 
         locs = product(*(row_locs, col_locs))
         for r, c in locs:
@@ -282,11 +311,21 @@ class Styler(BaseStyler):
                 cs.extend(cell_context.get("data", {}).get(r, {}).get(c, []))
                 formatter = self._display_funcs[(r, c)]
                 value = self.data.iloc[r, c]
+                cell = Cell(r, c)
+                merged_cell_range = self._get_merged_cell_range(cell)
                 row_dict = {"type": "td",
                             "value": value,
                             "class": " ".join(cs),
                             "display_value": formatter(value),
-                            "is_visible": (c not in hidden_columns)}
+                            "is_visible": (c not in hidden_columns and not (merged_cell_range is not None and merged_cell_range.top_left != cell)),
+                           }
+                
+                if merged_cell_range is not None and merged_cell_range.top_left == cell:
+                    row_dict["attributes"] = [
+                      self.format_attr({"key": "rowspan", "value": merged_cell_range.rowspan}),
+                      self.format_attr({"key": "colspan", "value": merged_cell_range.colspan}),
+                    ]
+                
                 # only add an id if the cell has a style
                 if (self.cell_ids or
                         not(len(ctx[r, c]) == 1 and ctx[r, c][0] == '')):
@@ -317,15 +356,3 @@ class Styler(BaseStyler):
         return dict(head=head, cellstyle=cellstyle, body=body, uuid=uuid,
                     precision=precision, table_styles=table_styles,
                     caption=caption, table_attributes=table_attr)
-
-
-def patch_styler():
-    def style(self):
-        return Styler(self)
-
-    setattr(DataFrame, 'style', property(style))
-
-
-def patch():
-    patch_pandas()
-    patch_styler()
