@@ -3,8 +3,9 @@ from os.path import dirname, join, exists
 
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader
+from IPython.display import display, HTML
 
-__all__ = ['template_loader']
+__all__ = ['template_loader', 'load_jp_styles']
 
 
 class TemplateLoader:
@@ -22,3 +23,11 @@ class TemplateLoader:
 
 
 template_loader = TemplateLoader()
+
+
+def load_jp_styles():
+    path = join(dirname(__file__), 'templates', 'jp-styles.css')
+    if exists(path):
+        with open(path, 'r') as f:
+            css = f.read()
+            display(HTML(f'<style>{css}</style>'))

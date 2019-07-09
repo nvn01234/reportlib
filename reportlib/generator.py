@@ -9,13 +9,12 @@ from css_html_js_minify import css_minify
 
 from reportlib.utils.mailing import send_email
 import reportlib.utils.pandas
-from reportlib.utils.templating import template_loader
+from reportlib.utils.templating import template_loader, load_jp_styles
 
 
 class Generator:
     template_name = 'base/base.html'
     styles = ['base/styles.css', 'styles.css']
-    jp_styles = ['base/jp-styles.css', 'jp-styles.css']
 
     def __init__(self, options):
         self.context = {
@@ -27,14 +26,23 @@ class Generator:
         self.attactments = []
 
     def add_table(self, style, context=None):
+        context = context or {}
         self.context['tables'].append({
             'style': style,
-            'context': context or {},
+            'context': context,
         })
-
-    def run(self):
-        self.template = template_loader.get_template(self.template_name)
+        style.show(context)
         
+    def add_grouped_table(self, tables):
+        for i, table in enumerate(tables):
+            if i > 0:
+                table['context']['skip_table_open_tag'] = True
+            if i < len(tables) - 1:
+                table['context']['skip_table_close_tag'] = True
+            table['style'].show(**table['context'])
+        self.context['tables'].extend(tables)
+        
+    def _load_styles(self):
         self.context['styles'] = []
         for path in self.styles:
             for template_folder in template_loader.env.loader.searchpath:
@@ -45,17 +53,13 @@ class Generator:
                         css = css_minify(css)
                         self.context['styles'].append(css)
                     break
+
+    def run(self):
+        self.template = template_loader.get_template(self.template_name)
+        self._load_styles()
       
         html_string = self.render_html()
-        for path in self.jp_styles:
-            for template_folder in template_loader.env.loader.searchpath:
-                _path = join(template_folder, path)
-                if exists(_path):
-                    with open(_path, 'r') as f:
-                        css = f.read()
-                        css = css_minify(css)
-                        display(HTML(f'<style>{css}</style>'))
-                    break
+        load_jp_styles()
         display(HTML(html_string))
 
         self.write_to_file(html_string)
