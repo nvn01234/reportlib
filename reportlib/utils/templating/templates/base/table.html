@@ -47,6 +47,11 @@
         {%- block after_rows %}{%- endblock after_rows %}
     </tbody>
   {%- endblock tbody %}
+  {% block tfoot %}
+    {% if foot is string %}
+        {% include foot %}
+    {% endif %}
+  {% endblock tfoot %}
   {% if not skip_table_close_tag %}
     </table>
   {% endif %}

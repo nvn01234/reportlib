@@ -1,4 +1,5 @@
-.rp-table {
+.rp-table,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {
     table-layout: auto;
     font-family: Tahoma, sans-serif;
     width: 100%;
@@ -19,12 +20,16 @@
 
 .rp-table.rp-table-hover tbody tr:hover,
 .rp-table.rp-table-hover tbody tr:hover td,
-.rp-table.rp-table-hover tbody tr:hover th {
+.rp-table.rp-table-hover tbody tr:hover th,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover td,
+.jp-RenderedHTMLCommon .rp-table tbody tr:hover th {
     background: #e1f5fe;
     color: black;
 }
 
-.rp-table thead th {
+.rp-table thead th,
+.jp-RenderedHTMLCommon .rp-table thead th {
     text-align: center;
 }
 
@@ -36,9 +41,21 @@
     font-size: 10pt
 }
 
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot th,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead th {
+    font-size: unset
+}
+
 .rp-table tbody td,
 .rp-table tbody th {
     font-size: 9pt;   
+}
+
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody td,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody th {
+    font-size: unset;
 }
 /* Font size */
 
@@ -74,39 +91,52 @@
     color: black;
 }
 
-.text-left {
+.text-left,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-left {
     text-align: left;
 }
 
-.text-right {
+.text-right,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-right {
     text-align: right;
 }
 
-.text-center {
+.text-center,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .text-center {
     text-align: center;
 }
 
-.nowrap {
+.nowrap,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .nowrap {
     white-space: nowrap;
 }
 
-.font-weight-normal {
+.font-weight-normal,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .font-weight-normal {
     font-weight: normal;
 }
 
-.font-style-normal {
+.font-style-normal,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .font-style-normal {
     font-style: normal;
 }
 
-.normal {
+.normal,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .normal {
     font-weight: normal;
     font-style: normal;
 }
 
-.bold {
+.bold,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .bold {
     font-weight: bold;
 }
 
-.italic {
+.italic,
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .italic {
     font-style: italic;
+}
+
+.table-row-group {
+    display: table-row-group;
 }

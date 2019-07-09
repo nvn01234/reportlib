@@ -10,7 +10,7 @@ from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _i
 from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
 from pandas.api.types import is_dict_like
 
-from reportlib.utils.templating import template_loader, load_jp_styles
+from reportlib.utils.templating import template_loader
 from .cell import Cell
 from .cell_range import CellRange
 
@@ -179,7 +179,6 @@ class Styler(BaseStyler):
         self.cell_context[key][r][c].append(class_name)
 
     def show(self, **kwargs):
-        load_jp_styles()
         display(HTML(self.render(**kwargs)))
         
     def render(self, **kwargs):
