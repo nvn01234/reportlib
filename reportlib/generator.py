@@ -42,7 +42,7 @@ class Generator:
                 table['context']['skip_table_open_tag'] = True
             if i < len(tables) - 1:
                 table['context']['skip_table_close_tag'] = True
-        self.context['tables'].extend(tables)
+            self.context['tables'].append(table)
         
     def _load_styles(self):
         self.context['styles'] = []
