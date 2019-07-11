@@ -67,7 +67,7 @@ class Generator:
         if output_path:
             output_path = os.path.abspath(output_path)
             os.makedirs(dirname(output_path), exist_ok=True)
-            with open(output_path, 'w') as f:
+            with open(output_path, 'w', encoding='utf-8') as f:
                 f.write(html_string)
 
     def send_email(self, html_string):
