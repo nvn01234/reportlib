@@ -8,7 +8,7 @@ from IPython.display import display, HTML
 from css_html_js_minify import css_minify
 
 from reportlib.utils.mailing import send_email
-import reportlib.utils.pandas
+from reportlib.utils.pandas.styler import Styler
 from reportlib.utils.templating import template_loader
 
 
@@ -34,6 +34,10 @@ class Generator:
         
     def add_grouped_table(self, tables):
         for i, table in enumerate(tables):
+            if isinstance(table, Styler):
+                table = {'style': table}
+            if 'context' not in table:
+                table['context'] = {}
             if i > 0:
                 table['context']['skip_table_open_tag'] = True
             if i < len(tables) - 1:
