@@ -82,6 +82,21 @@
     color: #000;
 }
 
+.rp-table.rp-table-default thead tr:first-child th,
+.rp-table.rp-table-default thead tr:first-child td {
+    border-top-color: black;
+}
+
+.rp-table.rp-table-default thead tr th:first-child,
+.rp-table.rp-table-default thead tr td:first-child {
+    border-left-color: black;
+}
+
+.rp-table.rp-table-default thead tr th:last-child,
+.rp-table.rp-table-default thead tr td:last-child {
+    border-right-color: black;
+}
+
 .rp-table .no-border {
     border: none;
 }
