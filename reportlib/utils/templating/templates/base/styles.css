@@ -1,22 +1,22 @@
 .rp-table,
 :not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {
-    table-layout: auto;
-    font-family: Tahoma, sans-serif;
+    table-layout: fixed;
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
 }
 
+.rp-table.rp-table-70 {
+    width: 70%;
+}
+
 .rp-table td,
 .rp-table th {
-    border-style: SOLID;
-    border-width: 1px;
+    border: 1px DOTTED blue;
     padding: 3px;
     vertical-align: middle;
     min-height: 14px
 }
-
-
 
 .rp-table.rp-table-hover tbody tr:hover,
 .rp-table.rp-table-hover tbody tr:hover td,
@@ -38,7 +38,9 @@
 .rp-table tfoot th,
 .rp-table thead td,
 .rp-table thead th {
-    font-size: 10pt
+    font-family: 'Calibri';
+    font-size: 10pt;
+    border-color: white;
 }
 
 :not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot td,
@@ -50,6 +52,7 @@
 
 .rp-table tbody td,
 .rp-table tbody th {
+    font-family: 'Roboto Mono';
     font-size: 9pt;   
 }
 
@@ -58,17 +61,6 @@
     font-size: unset;
 }
 /* Font size */
-
-.rp-table tbody td,
-.rp-table tbody th {
-    border-top-style: DOTTED;
-    border-bottom-style: DOTTED;
-}
-
-.rp-table tbody {
-    border-bottom-style: SOLID;
-    border-bottom-width: 1px;
-}
    
 .rp-table.rp-table-default thead td,
 .rp-table.rp-table-default thead th {
@@ -82,28 +74,19 @@
     color: #000;
 }
 
-.rp-table.rp-table-default thead tr:first-child th,
-.rp-table.rp-table-default thead tr:first-child td {
-    border-top-color: black;
-}
-
-.rp-table.rp-table-default thead tr th:first-child,
-.rp-table.rp-table-default thead tr td:first-child {
-    border-left-color: black;
-}
-
-.rp-table.rp-table-default thead tr th:last-child,
-.rp-table.rp-table-default thead tr td:last-child {
-    border-right-color: black;
-}
-
 .rp-table .no-border {
     border: none;
 }
 
-.rp-table .highlight {
+.rp-table.rp-table-default .highlight {
     background-color: #c9daf7;
     color: black;
+}
+
+.rp-table .highlight {
+    font-family: 'Calibri';
+    font-weight: bold;
+    font-size: 10pt;
 }
 
 .text-left,
@@ -155,7 +138,6 @@
 .table-row-group {
     display: table-row-group;
 }
-
 
 /* Padding */
 .p-l-0 {
