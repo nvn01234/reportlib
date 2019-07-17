@@ -1,3 +1,4 @@
+import copy
 from uuid import uuid1
 from decimal import Decimal
 from itertools import product
@@ -14,12 +15,21 @@ from reportlib.utils.templating import template_loader
 from .cell import Cell
 from .cell_range import CellRange
 
+
+def format_attr(*args):
+	if len(args) == 1:
+		arg0 = args[0]
+		if isinstance(arg0, dict):
+			return '{key}="{value}"'.format(**arg0)
+		if isinstance(arg0, (list, tuple)) and len(arg0) == 2:
+			return '{}="{}"'.format(*arg0)
+	if len(args) == 2:
+		return '{}="{}"'.format(*args)
+	return ''  
+
+  
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
-    
-    @staticmethod
-    def format_attr(pair):
-        return '{key}="{value}"'.format(**pair)
     
     @staticmethod
     def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
@@ -106,10 +116,38 @@ class Styler(BaseStyler):
                 self._display_funcs[(i, j)] = formatter
         return self
                 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, data, precision=None, table_styles=None, uuid=None,
+                 caption=None, table_attributes=None, cell_ids=True):
+        if table_attributes is None:
+            table_attributes = {}
+        if not isinstance(table_attributes, dict):
+            raise ValueError('table_attributes must be a dict')
+        table_attributes['class'] = 'rp-table rp-table-default rp-table-hover'
+        super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
         self.cell_context = {}
         self.merged_cell_ranges = []
+        
+    def _add_table_class(self, table_attributes, class_name):
+        table_attributes = copy.deepcopy(table_attributes)
+        if isinstance(class_name, str):
+            class_name = class_name.split()
+        if 'class' not in table_attributes:
+            table_attributes['class'] = ''
+        table_attributes['class'] = ' '.join(set(table_attributes['class'].split()) | set(class_name))
+        return table_attributes
+        
+    def add_table_class(self, class_name):
+        self.table_attributes = self._add_table_class(self.table_attributes, class_name)
+        return self
+        
+    def remove_table_class(self, class_name):
+        if isinstance(class_name, str):
+            class_name = class_name.split()
+        if 'class' in self.table_attributes:
+            self.table_attributes['class'] = ' '.join(filter(lambda x: x not in class_name, self.table_attributes['class'].split()))
+            if not self.table_attributes['class']:
+                del self.table_attributes['class']
+        return self
         
     def _row_col_locs_from_subset(self, subset=None):
         if subset is None:
@@ -180,11 +218,6 @@ class Styler(BaseStyler):
 
     def show(self, **kwargs):
         display(HTML(self.render(**kwargs)))
-        
-    def render(self, **kwargs):
-        if 'table_attributes' not in kwargs:
-            kwargs['table_attributes'] = self.format_attr({"key": "class", "value": "rp-table rp-table-default rp-table-hover"})
-        return super().render(**kwargs)
       
     def _translate(self):
         """
@@ -259,7 +292,7 @@ class Styler(BaseStyler):
                     colspan = col_lengths.get((r, c), 0)
                     if colspan > 1:
                         es["attributes"] = [
-                            self.format_attr({"key": "colspan", "value": colspan})
+                            self.format_attr("colspan", colspan)
                         ]
                     row_es.append(es)
                 head.append(row_es)
@@ -302,7 +335,7 @@ class Styler(BaseStyler):
                 rowspan = idx_lengths.get((c, r), 0)
                 if rowspan > 1:
                     es["attributes"] = [
-                        self.format_attr({"key": "rowspan", "value": rowspan})
+                        format_attr("rowspan", rowspan)
                     ]
                 row_es.append(es)
 
@@ -322,8 +355,8 @@ class Styler(BaseStyler):
                 
                 if merged_cell_range is not None and merged_cell_range.top_left == cell:
                     row_dict["attributes"] = [
-                      self.format_attr({"key": "rowspan", "value": merged_cell_range.rowspan}),
-                      self.format_attr({"key": "colspan", "value": merged_cell_range.colspan}),
+                        format_attr("rowspan", merged_cell_range.rowspan),
+                        format_attr("colspan", merged_cell_range.colspan),
                     ]
                 
                 # only add an id if the cell has a style
@@ -346,13 +379,9 @@ class Styler(BaseStyler):
         table_attr = self.table_attributes
         use_mathjax = get_option("display.html.use_mathjax")
         if not use_mathjax:
-            table_attr = table_attr or ''
-            if 'class="' in table_attr:
-                table_attr = table_attr.replace('class="',
-                                                'class="tex2jax_ignore ')
-            else:
-                table_attr += ' class="tex2jax_ignore"'
+            table_attr = self._add_table_class(table_attr, 'tex2jax_ignore')
+        table_attr_str = ' '.join(map(format_attr, table_attr.items()))
 
         return dict(head=head, cellstyle=cellstyle, body=body, uuid=uuid,
                     precision=precision, table_styles=table_styles,
-                    caption=caption, table_attributes=table_attr)
+                    caption=caption, table_attributes=table_attr_str)
