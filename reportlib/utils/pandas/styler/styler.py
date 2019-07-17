@@ -31,6 +31,9 @@ def format_attr(*args):
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
     
+    def apply(self, func, *args, **kwargs):
+        return func(self, *args, **kwargs)
+    
     @staticmethod
     def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
         postfix = '%' if percentage else ''
