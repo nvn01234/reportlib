@@ -20,12 +20,16 @@
 
 .rp-table.rp-table-hover tbody tr:hover,
 .rp-table.rp-table-hover tbody tr:hover td,
-.rp-table.rp-table-hover tbody tr:hover th,
-.jp-RenderedHTMLCommon .rp-table tbody tr:hover,
-.jp-RenderedHTMLCommon .rp-table tbody tr:hover td,
-.jp-RenderedHTMLCommon .rp-table tbody tr:hover th {
+.rp-table.rp-table-hover tbody tr:hover th {
     background: #e1f5fe;
     color: black;
+}
+
+.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover,
+.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover td, 
+.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover th {
+    background: var(--jp-rendermime-table-row-hover-background);
+    color: var(--jp-ui-font-color1);
 }
 
 .rp-table thead th,
@@ -87,6 +91,14 @@
     font-family: 'Calibri';
     font-weight: bold;
     font-size: 10pt;
+}
+
+.rp-table.rp-table-striped tbody tr.even {
+    background: rgb(245, 245, 245);
+}
+
+.jp-RenderedHTMLCommon .rp-table.rp-table-striped tbody tr.even {
+    background: var(--jp-rendermime-table-row-background);
 }
 
 .text-left,

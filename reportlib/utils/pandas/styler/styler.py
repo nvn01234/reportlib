@@ -31,6 +31,28 @@ def format_attr(*args):
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
     
+    def __init__(self, data, precision=None, table_styles=None, uuid=None,
+                 caption=None, table_attributes=None, cell_ids=True):
+      
+        if table_attributes is None:
+            table_attributes = {}
+        if not isinstance(table_attributes, dict):
+            raise ValueError('table_attributes must be a dict')
+        table_attributes['class'] = 'rp-table rp-table-default rp-table-hover rp-table-striped'
+        
+        super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
+        
+        self.cell_context = {}
+        self.merged_cell_ranges = []
+        self.render_kwargs = {}
+        
+    def set_head(self, head):
+        return self.update_render_kwargs(head=head)
+        
+    def update_render_kwargs(self, **kwargs):
+        self.render_kwargs.update(kwargs)
+        return self
+    
     def apply(self, func, *args, **kwargs):
         return func(self, *args, **kwargs)
     
@@ -58,42 +80,6 @@ class Styler(BaseStyler):
         return self.add_class('text-right', subset=subset).format(formatter, subset=subset)
       
     def format(self, formatter, subset=None):
-        """
-        Format the text display value of cells.
-
-        .. versionadded:: 0.18.0
-
-        Parameters
-        ----------
-        formatter : str, callable, or dict
-        subset : IndexSlice
-            An argument to ``DataFrame.loc`` that restricts which elements
-            ``formatter`` is applied to.
-
-        Returns
-        -------
-        self : Styler
-
-        Notes
-        -----
-
-        ``formatter`` is either an ``a`` or a dict ``{column name: a}`` where
-        ``a`` is one of
-
-        - str: this will be wrapped in: ``a.format(x)``
-        - callable: called with the value of an individual cell
-
-        The default display value for numeric values is the "general" (``g``)
-        format with ``pd.options.display.precision`` precision.
-
-        Examples
-        --------
-
-        >>> df = pd.DataFrame(np.random.randn(4, 2), columns=['a', 'b'])
-        >>> df.style.format("{:.2%}")
-        >>> df['c'] = ['a', 'b', 'c', 'd']
-        >>> df.style.format({'c': str.upper})
-        """
         if subset is None:
             row_locs = range(len(self.data))
             col_locs = range(len(self.data.columns))
@@ -118,17 +104,6 @@ class Styler(BaseStyler):
                 formatter = _maybe_wrap_formatter(formatter)
                 self._display_funcs[(i, j)] = formatter
         return self
-                
-    def __init__(self, data, precision=None, table_styles=None, uuid=None,
-                 caption=None, table_attributes=None, cell_ids=True):
-        if table_attributes is None:
-            table_attributes = {}
-        if not isinstance(table_attributes, dict):
-            raise ValueError('table_attributes must be a dict')
-        table_attributes['class'] = 'rp-table rp-table-default rp-table-hover'
-        super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
-        self.cell_context = {}
-        self.merged_cell_ranges = []
         
     def _add_table_class(self, table_attributes, class_name):
         table_attributes = copy.deepcopy(table_attributes)
@@ -223,10 +198,6 @@ class Styler(BaseStyler):
         display(HTML(self.render(**kwargs)))
       
     def _translate(self):
-        """
-        Convert the DataFrame in `self.data` and the attrs from `_build_styles`
-        into a dictionary of {head, body, uuid, cellstyle}.
-        """
         table_styles = self.table_styles or []
         caption = self.caption
         ctx = self.ctx

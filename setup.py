@@ -10,7 +10,7 @@ files = ["utils/templating/templates/base/*"]
 
 setuptools.setup(
     name='reportlib',
-    version='1.2.0',
+    version='2.0.0',
     author="nhat.nv",
     author_email="nhat.nv@teko.vn",
     description="Generator HTML from pandas via Jinja2",

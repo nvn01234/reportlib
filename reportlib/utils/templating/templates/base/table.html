@@ -14,7 +14,7 @@
         {%- block before_head_rows %}{% endblock %}
         {% if head is string %}
             {% include head %}
-        {% else %}
+        {% elif head %}
             {%- for r in head %}
               {%- block head_tr scoped %}
                 <tr>
@@ -34,8 +34,9 @@
     <tbody>
         {% block before_rows %}{% endblock before_rows %}
         {% for r in body %}
+          {% set forloop = loop %}
           {% block tr scoped %}
-            <tr>
+            <tr class="{{ forloop.cycle('odd', 'even') }}">
                 {% for c in r %}
                 {% if c.is_visible != False %}
                 <{{ c.type }} class="{{ c.class }}" {{ c.attributes|join(" ") }}>{{ c.display_value }}</{{ c.type }}>

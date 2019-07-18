@@ -1,55 +1,93 @@
+import json
 from os import environ
-from datetime import datetime, timedelta
+from datetime import datetime
 from dateutil import rrule
+from dateutil.relativedelta import relativedelta
 
+
+def _today():
+    return datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _yesterday():
+    return _today() - relativedelta(days=1)
+  
+
+def _this_month():
+    return _today().replace(day=1)
+  
+
+def _this_year():
+    return _this_month().replace(month=1)
+  
 
 class EnvironParser:
-    def __init__(self, date_fmt='%Y-%m-%d', month_fmt='%Y-%m', year_fmt='%Y'):
+    def __init__(self, date_fmt='%Y-%m-%d', month_fmt='%Y-%m', year_fmt='%Y', list_sep=','):
         self.date_fmt = date_fmt
         self.month_fmt = month_fmt
         self.year_fmt = year_fmt
-
-        self._datetime_options = [
-            ('REPORT_DATE', date_fmt),
-            ('REPORT_MONTH', month_fmt),
-            ('REPORT_YEAR', year_fmt),
-        ]
+        self.list_sep = list_sep
         
-        self._bool_options = ['REVERSE']
-
-        self._range_options = [
-            ('DATE_RANGE', date_fmt, rrule.DAILY),
-            ('MONTH_RANGE', month_fmt, rrule.MONTHLY),
-            ('YEAR_RANGE', year_fmt, rrule.YEARLY),
-        ]
-
-        self._copy_options = ['EMAIL_ENV', 'METADATA_PROFILE', 'EMAIL_CONFIG_PATH', 'HTML_OUTPUT_PATH']
-        self._list_options = ['CUBE_NAME', 'ALLOW_STORAGE']
-
-    def parse(self):
-        options = {}
-        for key, fmt in self._datetime_options:
-            if key in environ:
-                options[key] = datetime.strptime(environ[key], fmt)
-            else:
-                options[key] = datetime.strptime((datetime.now() - timedelta(days=1)).strftime(fmt), fmt)
+    def get(self, key, default=None):
+        return environ.get(key, default)
+      
+    def list(self, key, default=None):
+        return self._cast(str.split, key, default, self.list_sep)
+      
+    def json(self, key, default=None):
+        return self._cast(json.loads, key, default)
+      
+    def int(self, key, default=None):
+        return self._cast(int, key, default)
         
-        for key in self._bool_options:
-            if key in environ:
-                options[key] = bool(environ[key])
+    def bool(self, key, default=None):
+        return self._cast(bool, key, default)
+      
+    def _cast(self, func, key, default=None, *args, **kwargs):
+        if key in environ:
+            return func(environ[key], *args, **kwargs)
+        return default
+        
+    def date(self, key, default=None):
+        if default == 'today':
+            default = _today()
+        elif default == 'yesterday':
+            default = _yesterday()
+        return self._parse_datetime(key, self.date_fmt, default)
+      
+    def month(self, key, default=None):
+        if default == 'this_month':
+            default = _this_month()
+        return self._parse_datetime(key, self.month_fmt, default)
 
-        for key, fmt, freq in self._range_options:
-            if key in environ:
-                start, end = map(lambda s: datetime.strptime(s, fmt), environ[key].split(',', 1))
-                options[key] = list(rrule.rrule(freq, dtstart=start, until=end))
-                if options.get('REVERSE'):
-                    options[key] = options[key][::-1]
-
-        for key in self._copy_options:
-            if key in environ:
-                options[key] = environ[key]
-
-        for key in self._list_options:
-            if key in environ:
-                options[key] = environ[key].split(',')
-        return options
+    def year(self, key, default=None):
+        if default == 'this_year':
+            default = _this_year()
+        return self._parse_datetime(key, self.year_fmt, default)
+      
+    def _parse_datetime(self, key, fmt, default=None):
+        return self._cast(datetime.strptime, key, default, fmt)
+      
+    def dates(self, key_start, key_end, default_start=None, default_end=None, default=None):
+        return self._range('date', rrule.DAILY, key_start, key_end, default_start, default_end, default)
+      
+    def months(self, key_start, key_end, default_start=None, default_end=None, default=None):
+        return self._range('month', rrule.MONTHLY, key_start, key_end, default_start, default_end, default)
+      
+    def years(self, key_start, key_end, default_start=None, default_end=None, default=None):
+        return self._range('year', rrule.YEARLY, key_start, key_end, default_start, default_end, default)
+    
+    def _range(self, func, rule, key_start, key_end, default_start, default_end, default):
+        func = getattr(self, func)
+        start = func(key_start, default=default_start)
+        end = func(key_end, default=default_end)
+        if start is None or end is None:
+            return default
+        if start > end:
+            start, end, reverse = end, start, True
+        else:
+            reverse = False
+        result = list(rrule.rrule(rule, dtstart=start, until=end))
+        if reverse:
+            result = result[::-1]
+        return result
