@@ -48,13 +48,17 @@ class Styler(BaseStyler):
         
     def set_head(self, head):
         return self.update_render_kwargs(head=head)
+      
+    def set_foot(self, foot):
+        return self.update_render_kwargs(foot=foot)
         
     def update_render_kwargs(self, **kwargs):
         self.render_kwargs.update(kwargs)
         return self
     
     def apply(self, func, *args, **kwargs):
-        return func(self, *args, **kwargs)
+        func(self, *args, **kwargs)
+        return self
     
     @staticmethod
     def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
