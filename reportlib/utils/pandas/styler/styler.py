@@ -38,7 +38,7 @@ class Styler(BaseStyler):
             table_attributes = {}
         if not isinstance(table_attributes, dict):
             raise ValueError('table_attributes must be a dict')
-        table_attributes['class'] = 'rp-table rp-table-default rp-table-hover rp-table-striped'
+        table_attributes['class'] = 'rp-table rp-table-hover rp-table-striped'
         
         super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
         
