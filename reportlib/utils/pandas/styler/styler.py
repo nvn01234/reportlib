@@ -266,7 +266,7 @@ class Styler(BaseStyler):
                     colspan = col_lengths.get((r, c), 0)
                     if colspan > 1:
                         es["attributes"] = [
-                            self.format_attr("colspan", colspan)
+                            format_attr("colspan", colspan)
                         ]
                     row_es.append(es)
                 head.append(row_es)
