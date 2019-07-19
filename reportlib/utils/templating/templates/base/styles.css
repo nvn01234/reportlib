@@ -1,6 +1,5 @@
 .rp-table,
 :not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {
-    table-layout: fixed;
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
