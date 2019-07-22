@@ -198,8 +198,8 @@ class Styler(BaseStyler):
             self.cell_context[key][r][c] = []
         self.cell_context[key][r][c].append(class_name)
 
-    def show(self, **kwargs):
-        display(HTML(self.render(**kwargs)))
+    def show(self):
+        display(HTML(self.render(**self.render_kwargs)))
       
     def _translate(self):
         table_styles = self.table_styles or []
