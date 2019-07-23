@@ -28,7 +28,7 @@ class Generator:
 
     def add_table(self, styler):
         if isinstance(styler, Styler):
-            styler.update_render_kwargs(**self.context)
+            styler.set_context(**self.context)
             self.context['tables'].append(styler)
         elif isinstance(styler, (list, tuple)):
             for s in styler:

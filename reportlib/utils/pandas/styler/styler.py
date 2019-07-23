@@ -44,21 +44,36 @@ class Styler(BaseStyler):
         
         self.cell_context = {}
         self.merged_cell_ranges = []
-        self.render_kwargs = {}
+        self.context = {}
         
     def set_head(self, head):
-        return self.update_render_kwargs(head=head)
+        self.head = head
+        return self
       
     def set_foot(self, foot):
-        return self.update_render_kwargs(foot=foot)
+        self.foot = foot
+        return self
         
-    def update_render_kwargs(self, **kwargs):
-        self.render_kwargs.update(kwargs)
+    def set_context(self, **kwargs):
+        self.context.update(kwargs)
+        return self
+      
+    def set_table_attributes(self, table_attributes):
+        self.table_attributes.update(table_attributes)
         return self
     
     def apply(self, func, *args, **kwargs):
         func(self, *args, **kwargs)
         return self
+      
+    @property
+    def render_kwargs(self):
+        result = self.context.copy()
+        if hasattr(self, 'head'):
+            result['head'] = self.head
+        if hasattr(self, 'foot'):
+            result['foot'] = self.foot
+        return result
     
     @staticmethod
     def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):

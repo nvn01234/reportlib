@@ -1,12 +1,23 @@
 .rp-table,
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {
-    width: 100%;
+:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table {   
     border-collapse: collapse;
     margin-top: 20px;
 }
 
+.rp-table.rp-table-50 {
+    width: 50%;
+}
+
 .rp-table.rp-table-70 {
     width: 70%;
+}
+
+.rp-table.rp-table-100 {
+    width: 100%;
+}
+
+.rp-table.layout-fixed {
+    table-layout: fixed;
 }
 
 .rp-table td,
