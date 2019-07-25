@@ -1,5 +1,4 @@
 import json
-from os import environ
 from datetime import datetime
 from dateutil import rrule
 from dateutil.relativedelta import relativedelta
@@ -21,15 +20,16 @@ def _this_year():
     return _this_month().replace(month=1)
   
 
-class EnvironParser:
-    def __init__(self, date_fmt='%Y-%m-%d', month_fmt='%Y-%m', year_fmt='%Y', list_sep=','):
+class ConfigParser:
+    def __init__(self, config=None, date_fmt='%Y-%m-%d', month_fmt='%Y-%m', year_fmt='%Y', list_sep=','):
+        self.config = config or {}
         self.date_fmt = date_fmt
         self.month_fmt = month_fmt
         self.year_fmt = year_fmt
         self.list_sep = list_sep
         
     def get(self, key, default=None):
-        return environ.get(key, default)
+        return self.config.get(key, default)
       
     def list(self, key, default=None):
         return self._cast(str.split, key, default, self.list_sep)
@@ -44,8 +44,8 @@ class EnvironParser:
         return self._cast(bool, key, default)
       
     def _cast(self, func, key, default=None, *args, **kwargs):
-        if key in environ:
-            return func(environ[key], *args, **kwargs)
+        if key in self.config:
+            return func(self.config[key], *args, **kwargs)
         return default
         
     def date(self, key, default=None):

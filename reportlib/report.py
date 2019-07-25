@@ -1,6 +1,5 @@
 import os
-from os import environ
-from os.path import dirname, exists, join
+from os.path import dirname, exists, join, abspath
 from uuid import uuid4
 
 import htmlmin
@@ -10,26 +9,44 @@ from css_html_js_minify import css_minify
 
 from reportlib.utils.mailing import send_email
 from reportlib.utils.pandas.styler import Styler
-from reportlib.utils.templating import template_loader
+from reportlib.utils.templating import template_loader, get_template_dirs
 
 
-class Generator:
-    template_name = 'base/base.html'
-    styles = ['base/styles.css', 'styles.css']
-
-    def __init__(self, **context):
-        self.context = {
-            'title': '',
-            'extras': {},
-            'tables': [],
+class Report:
+    def __init__(self, 
+                 template_name='base/base.html',
+                 styles=None,
+                 title=None, extra=None, context=None, 
+                 html_output=None, email_config=None, email_env=None):
+        self.template_name = template_name
+        
+        styles = styles or []
+        if isinstance(styles, str):
+            styles = [styles]
+        self.styles = list({'base/styles.css'} | set(styles))
+        
+        self.title = title
+        self.extra = extra
+        self.context = context or {}
+        self.tables = []
+        
+        self.html_output = html_output
+        self.email_config = email_config
+        self.email_env = email_env
+        
+    def _get_context(self):
+        return {
+            'title': self.title,
+            'extra': self.extra,
+            **self.context,
+            'tables': self.tables,
+            'styles': self._load_styles(),
         }
-        self.context.update(context)
-        self.attactments = []
 
     def add_table(self, styler):
         if isinstance(styler, Styler):
             styler.set_context(**self.context)
-            self.context['tables'].append(styler)
+            self.tables.append(styler)
         elif isinstance(styler, (list, tuple)):
             for s in styler:
                 self.add_table(s)
@@ -40,27 +57,25 @@ class Generator:
         if len(stylers) > 1:
             for i, styler in enumerate(stylers):
                 if i > 0:
-                    styler.update_render_kwargs(skip_table_open_tag=True)
+                    styler.set_context(skip_table_open_tag=True)
                 if i < len(stylers) - 1:
-                    styler.update_render_kwargs(skip_table_close_tag=True)
+                    styler.set_context(skip_table_close_tag=True)
         self.add_table(stylers)
         
     def _load_styles(self):
-        self.context['styles'] = []
+        styles = []
         for path in self.styles:
-            for template_folder in template_loader.env.loader.searchpath:
-                _path = join(template_folder, path)
+            for folder in get_template_dirs():
+                _path = join(folder, path)
                 if exists(_path):
                     with open(_path, 'r') as f:
                         css = f.read()
                         css = css_minify(css)
-                        self.context['styles'].append(css)
+                        styles.append(css)
                     break
-
-    def run(self):
-        self.template = template_loader.get_template(self.template_name)
-        self._load_styles()
+        return styles
       
+    def run(self):
         html_string = self.render_html()
         display(HTML(html_string))
 
@@ -68,28 +83,26 @@ class Generator:
         self.send_email(html_string)
 
     def write_to_file(self, html_string):
-        output_path = environ.get('HTML_OUTPUT_PATH')
-        if output_path:
-            output_path = os.path.abspath(output_path)
-            os.makedirs(dirname(output_path), exist_ok=True)
-            with open(output_path, 'w', encoding='utf-8') as f:
+        if self.html_output:
+            html_output = abspath(self.html_output)
+            os.makedirs(dirname(html_output), exist_ok=True)
+            with open(html_output, 'w', encoding='utf-8') as f:
                 f.write(html_string)
 
     def send_email(self, html_string):
-        email_cfg_path = environ.get('EMAIL_CONFIG_PATH')
-        email_env = environ.get('EMAIL_ENV')
-        if email_cfg_path and email_env:
-            with open(email_cfg_path, 'r') as f:
+        if self.email_config and self.email_env:
+            with open(self.email_config, 'r') as f:
                 email_cfgs = yaml.load(f, Loader=yaml.FullLoader)
-            if email_env in email_cfgs:
-                email_cfg = email_cfgs[email_env]
+            if self.email_env in email_cfgs:
+                email_cfg = email_cfgs[self.email_env]
                 email_cfg['subject'] = email_cfg['subject'].format(uuid4=uuid4(), **self.context)
                 send_email(email_cfg, html_string)
             else:
                 print(f"ERROR: email_env = {email_env} not exists. Available env: {' '.join(email_cfgs.keys())}")
 
-    def render_html(self):
-        html_string = self.template.render(self.context)
+    def render_html(self, show=True):
+        template = template_loader.get_template(self.template_name)
+        html_string = template.render(self._get_context())
         html_string = htmlmin.minify(
             html_string,
             remove_comments=True,
