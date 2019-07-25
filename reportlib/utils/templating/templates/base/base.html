@@ -14,9 +14,9 @@
                 {% endif %}
             {% endblock %}
 
-            {% block extras %}
-                {% if extras %}
-                    {% for key, value in extras.items() %}
+            {% block extra %}
+                {% if extra %}
+                    {% for key, value in extra.items() %}
                         <p><span>{{key}}:</span> <span><b>{{value}}</b></span></p>
                     {% endfor %}
                 {% endif %}

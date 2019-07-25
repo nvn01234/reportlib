@@ -1,17 +1,17 @@
 # reportlib
 Generator HTML from pandas via Jinja2
 
-##  Changelog for version 2.0.0
+##  Changelog for version 3.0.0
 
-- Change usage of EnvironParser: replace parse() method by some get methods for different types
+- Styler now cannot access via df.style. Use Styler(df) instead
 
-- Replace options from Generator constructor by context kwargs. Generator's context now is passed to its tables.
+- Renamed Generator -> Report, EnvironParser -> ConfigParser
 
-- Add render_kwargs to Styler to save render context, so in `Generator.add_table` and `Generator.add_grouped_table` you don't need to pass context as an argument
+- Add default options (provided via Styler.set_option or Styler.__init__) for Styler.format_number() 
 
-- Add class rp-table-striped with different color for odd/even tr
+- Add html_ouput, email_config, email_env in Report constructor instead of hidden environ variables
 
-- rp-table-hover now can support jupyter dark theme
+- Add reportlib.add_template_dir
 
 # Usage
 ## Project structure
@@ -29,9 +29,7 @@ root/ (or root/src/)
 ```bash
 # Setup environ before running code
 export REPORT_DATE='2019-06-30'
-export EMAIL_CONFIG_PATH='email_config.yml'
 export EMAIL_ENV='dev'
-export HTML_OUTPUT_PATH='report_output.html'
 ```
 
 
@@ -44,23 +42,37 @@ import numpy as np
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
-from reportlib import Generator, EnvironParser
+from reportlib import Report, ConfigParser, Styler
 
 # Parse options from env
-environ = EnvironParser()
-report_date = environ.date('REPORT_DATE', default='yesterday')
+config = ConfigParser(config=os.environ)
+report_date = config.date('REPORT_DATE', default='yesterday')
 
 # Prepare data
 df = pd.DataFrame(np.random.randn(8, 4), index=['index'], columns=['a', 'b', 'c', 'd'])
 
+# Config report
+reportlib.add_template_dir('templates')
+Styler.set_option('precision', 2)
+Styler.set_option('fillna', '-')
+Styler.set_option('fillinf', '-')
+Styler.set_option('fillzero', '-')
+
 # Initial generator
 generator = Generator(
+  styles='styles.css',
   title='Report Demo',
-  report_date=report_date,
+  context={
+    'report_date': report_date
+  },
+  html_output='report_output.html',
+  email_config='email_config.yml',
+  email_env=config.get('EMAIL_ENV'),
 )
 
 # Styling data
-style = (df.style
+style = (
+  Styler(df)
   .add_class('bold highlight', subset=pd.IndexSlice[0:1, style.data.columns])  # Bold and Highlight some row by using class `highlight`
   .add_class('text-right', columns=style.data.columns)  # Align right columns
 )

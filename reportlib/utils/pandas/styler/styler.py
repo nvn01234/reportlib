@@ -3,6 +3,7 @@ from uuid import uuid1
 from decimal import Decimal
 from itertools import product
 
+import pandas as pd
 import numpy as np
 import pandas.core.common as com
 from IPython.display import display, HTML
@@ -10,6 +11,7 @@ from pandas import DataFrame, get_option, Index
 from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible, _maybe_wrap_formatter
 from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
 from pandas.api.types import is_dict_like
+from pandas.core.config import get_option
 
 from reportlib.utils.templating import template_loader
 from .cell import Cell
@@ -31,16 +33,68 @@ def format_attr(*args):
 class Styler(BaseStyler):
     template = template_loader.get_template('base/table.html')
     
-    def __init__(self, data, precision=None, table_styles=None, uuid=None,
+    _default_options = {
+        'fillna': None,
+        'fillinf': None,
+        'fillzero': None,
+    }
+    
+    _options = _default_options.copy()
+    
+    @classmethod
+    def set_option(cls, key, value):
+        if key in cls._options:
+            cls._options[key] = value
+        elif key == 'precision':
+            pd.set_option('display.precision', value)
+        else:
+            raise TypeError('set_option() got an unexpected key "{}"'.format(key))
+            
+    @classmethod
+    def get_option(cls, key):
+        if key in cls._options:
+            return cls._options[key]
+        elif key == 'precision':
+            return pd.get_option('display.precision')
+        else:
+            raise TypeError('get_option() got an unexpected key "{}"'.format(key))
+    
+    @classmethod
+    def reset_option(cls):
+        if key in cls._options:
+            cls._options[key] = cls._default_options[key]
+        elif key == 'precision':
+            pd.reset_option('display.precision')
+        else:
+            raise TypeError('reset_option() got an unexpected key "{}"'.format(key))
+    
+    def __init__(self, data, 
+                 fillna=None, fillinf=None, fillzero=None,
+                 divisor=None, percentage=None, 
+                 precision=None, table_styles=None, uuid=None,
                  caption=None, table_attributes=None, cell_ids=True):
       
         if table_attributes is None:
             table_attributes = {}
         if not isinstance(table_attributes, dict):
-            raise ValueError('table_attributes must be a dict')
+            raise TypeError('table_attributes must be a dict')
         table_attributes['class'] = 'rp-table rp-table-hover rp-table-striped'
         
+        self.divisor = divisor
+        self.percentage = percentage
+        
         super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
+        
+        if fillna is None:
+            fillna = self.get_option('fillna')
+        if fillinf is None:
+            fillinf = self.get_option('fillinf')
+        if fillzero is None:
+            fillzero = self.get_option('fillzero')
+        
+        self.fillna = fillna
+        self.fillinf = fillinf
+        self.fillzero = fillzero
         
         self.cell_context = {}
         self.merged_cell_ranges = []
@@ -76,17 +130,19 @@ class Styler(BaseStyler):
         return result
     
     @staticmethod
-    def _number_formatter(divisor=None, precision=None, fillna=None, fillzero=None, percentage=False):
-        postfix = '%' if percentage else ''
+    def _number_formatter(divisor=None, precision=None, fillna=None, fillinf=None, fillzero=None, percentage=None):
+        postfix = '%' if percentage is True else ''
         precision_fmt = '.%df' % precision if precision is not None else ''
         def formatter(x):
-            if fillna is not None and x == np.nan:
-                return fillna
             if isinstance(x, (int, float, complex, Decimal, np.number)):
                 if divisor is not None:
                     x /= divisor
                 if precision is not None:
                     x = round(x, precision)
+                if fillna is not None and pd.isnull(x):
+                    return fillna
+                if fillinf is not None and (x == np.inf or x == -np.inf):
+                    return fillinf
                 if fillzero is not None and x == 0:
                     return fillzero
                 return ('{:,%s}%s' % (precision_fmt, postfix)).format(x)
@@ -94,19 +150,25 @@ class Styler(BaseStyler):
                 return x
         return formatter
       
-    def format_number(self, subset=None, **kwargs):          
-        formatter = self._number_formatter(**kwargs)
+    def format_number(self, subset=None, divisor=None, precision=None, percentage=None,
+                     fillna=None, fillinf=None, fillzero=None):          
+        if divisor is None:
+            divisor = self.divisor
+        if precision is None:
+            precision = self.precision
+        if percentage is None:
+            percentage = self.percentage
+        if fillna is None:
+            fillna = self.fillna
+        if fillinf is None:
+            fillinf = self.fillinf
+        if fillzero is None:
+            fillzero = self.fillzero
+        formatter = self._number_formatter(divisor=divisor, precision=precision, percentage=percentage, fillna=fillna, fillinf=fillinf, fillzero=fillzero)
         return self.add_class('text-right', subset=subset).format(formatter, subset=subset)
       
     def format(self, formatter, subset=None):
-        if subset is None:
-            row_locs = range(len(self.data))
-            col_locs = range(len(self.data.columns))
-        else:
-            subset = _non_reducing_slice(subset)
-            sub_df = self.data.loc[subset]
-            row_locs = self.data.index.get_indexer_for(sub_df.index)
-            col_locs = self.data.columns.get_indexer_for(sub_df.columns)
+        row_locs, col_locs = self._row_col_locs_from_subset(subset)
 
         if is_dict_like(formatter):
             for col, col_formatter in formatter.items():
