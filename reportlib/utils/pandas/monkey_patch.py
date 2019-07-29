@@ -1,10 +1,12 @@
-from IPython.display import display, HTML
+import sys
 from pandas import DataFrame
 
 
 def patch_pandas():
     def show(self, *args, **kwargs):
-        display(HTML(self.to_html(*args, **kwargs)))
+        if 'IPython.display' in sys.modules:
+            from IPython.display import display, HTML
+            display(HTML(self.to_html(*args, **kwargs)))
 
     DataFrame.show = show
 

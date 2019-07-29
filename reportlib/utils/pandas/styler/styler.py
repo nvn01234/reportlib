@@ -1,3 +1,4 @@
+import sys
 import copy
 from uuid import uuid1
 from decimal import Decimal
@@ -6,7 +7,6 @@ from itertools import product
 import pandas as pd
 import numpy as np
 import pandas.core.common as com
-from IPython.display import display, HTML
 from pandas import DataFrame, get_option, Index
 from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible, _maybe_wrap_formatter
 from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
@@ -276,7 +276,9 @@ class Styler(BaseStyler):
         self.cell_context[key][r][c].append(class_name)
 
     def show(self):
-        display(HTML(self.render(**self.render_kwargs)))
+        if 'IPython.display' in sys.modules:
+            from IPython.display import display, HTML
+            display(HTML(self.render(**self.render_kwargs)))
       
     def _translate(self):
         table_styles = self.table_styles or []
