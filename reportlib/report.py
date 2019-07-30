@@ -121,7 +121,7 @@ class Report:
                 email.attachment(**attachment)
             email.send().retry(5)
 
-    def render_html(self, show=True):
+    def render_html(self):
         template = template_loader.get_template(self.template_name)
         html_string = template.render(self._get_context())
         html_string = htmlmin.minify(

@@ -4,4 +4,4 @@ Jinja2>=2.10
 pandas>=0.24
 python-dateutil>=2.8
 PyYAML>=5.1
-tkmail>=4.0
+tkmail~=4.0
