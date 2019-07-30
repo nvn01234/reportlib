@@ -111,15 +111,25 @@ class Report:
                 
     def send_email(self, html_string):
         if self.email_config and self.email_credentials:
-            with open(self.email_config, 'r') as f:
-                config = yaml.load(f, Loader=yaml.FullLoader)
-            if 'subject' in config:
-                config['subject'] = config['subject'].format(**self.context)
-            config.update(self.email_credentials)
-            email = Email(**config).html(html_string)
-            for attachment in self.attachments:
-                email.attachment(**attachment)
-            email.send().retry(5)
+            if isinstance(self.email_config, dict):
+                config = self.email_config.copy()
+            elif isinstance(self.email_config, str) and exists(self.email_config):
+                with open(self.email_config, 'r') as f:
+                    config = yaml.load(f, Loader=yaml.FullLoader)
+            else:
+                config = None
+
+            if config:
+                print('Email config: %s' % str(config))
+                if 'subject' in config:
+                    config['subject'] = config['subject'].format(**self.context)
+                config.update(self.email_credentials)
+                email = Email(**config).html(html_string)
+                for attachment in self.attachments:
+                    email.attachment(**attachment)
+                email.send().retry(5)
+            else:
+                print('Invalid email config')
 
     def render_html(self):
         template = template_loader.get_template(self.template_name)
