@@ -30,6 +30,7 @@ class Report:
         self.tables = []
         
         self.context = {
+            'title': self.title,
             'uuid4': str(uuid4()),
         }
         if context:
