@@ -153,7 +153,7 @@ report.run()
 ```
 
 ## Full Documentation
-*Full Documentation will be available soon*
+You can found full documentation in [Wiki](https://git.teko.vn/data/libs/reportlib/wikis/home)
 
 ## Getting Help
 For usage questions, the best place to go to is [Full Documentation]. Further, for general questions and discussions, you can [create an issue](https://git.teko.vn/data/libs/reportlib/issues) or contact me via email at nhat.nv@teko.vn or via [Teko's workplace](https://teko.facebook.com/profile.php?id=100015364246331)
