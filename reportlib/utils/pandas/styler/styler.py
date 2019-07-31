@@ -60,7 +60,7 @@ class Styler(BaseStyler):
             raise TypeError('get_option() got an unexpected key "{}"'.format(key))
     
     @classmethod
-    def reset_option(cls):
+    def reset_option(cls, key):
         if key in cls._options:
             cls._options[key] = cls._default_options[key]
         elif key == 'precision':
