@@ -156,7 +156,7 @@ report.run()
 You can found full documentation in [Wiki](https://git.teko.vn/data/libs/reportlib/wikis/Home)
 
 ## Getting Help
-For usage questions, the best place to go to is [Full Documentation](https://git.teko.vn/data/libs/reportlib/blob/master/README.md#full-documentation). Further, for general questions and discussions, you can [create an issue](https://git.teko.vn/data/libs/reportlib/issues) or contact me via email at nhat.nv@teko.vn or via [Teko's workplace](https://teko.facebook.com/profile.php?id=100015364246331)
+For usage questions, the best place to go to is [Full Documentation](#full-documentation). Further, for general questions and discussions, you can [create an issue](https://git.teko.vn/data/libs/reportlib/issues) or contact me via email at nhat.nv@teko.vn or via [Teko's workplace](https://teko.facebook.com/profile.php?id=100015364246331)
 
 ## Contributing to reportlib
 All contributions, bug reports, bug fixes, documentation improvements, enhancements and ideas are welcome.
