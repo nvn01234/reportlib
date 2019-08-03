@@ -28,20 +28,6 @@
     min-height: 14px
 }
 
-.rp-table.rp-table-hover tbody tr:hover,
-.rp-table.rp-table-hover tbody tr:hover td,
-.rp-table.rp-table-hover tbody tr:hover th {
-    background: #e1f5fe;
-    color: black;
-}
-
-.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover,
-.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover td, 
-.jp-RenderedHTMLCommon .rp-table.rp-table-hover tbody tr:hover th {
-    background: var(--jp-rendermime-table-row-hover-background);
-    color: var(--jp-ui-font-color1);
-}
-
 .rp-table thead th,
 .jp-RenderedHTMLCommon .rp-table thead th {
     text-align: center;
@@ -57,22 +43,10 @@
     border-color: white;
 }
 
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot td,
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tfoot th,
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead td,
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table thead th {
-    font-size: unset
-}
-
 .rp-table tbody td,
 .rp-table tbody th {
     font-family: 'Roboto Mono';
     font-size: 9pt;   
-}
-
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody td,
-:not(.jp-RenderedMarkdown).jp-RenderedHTMLCommon .rp-table tbody th {
-    font-size: unset;
 }
 /* Font size */
    
@@ -105,10 +79,12 @@
 
 .rp-table.rp-table-striped tbody tr.even {
     background: rgb(245, 245, 245);
+    color: black;
 }
 
-.jp-RenderedHTMLCommon .rp-table.rp-table-striped tbody tr.even {
-    background: var(--jp-rendermime-table-row-background);
+.rp-table.rp-table-striped tbody tr.odd {
+    background: white;
+    color: black;
 }
 
 .text-left,

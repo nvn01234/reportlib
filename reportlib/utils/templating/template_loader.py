@@ -4,7 +4,7 @@ from os.path import dirname, join, exists, abspath
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 
-__all__ = ['template_loader', 'add_template_dir', 'get_template_dirs']
+__all__ = ['template_loader']
 
 
 class TemplateLoader:
@@ -26,5 +26,3 @@ class TemplateLoader:
         return list(self.env.loader.searchpath)
 
 template_loader = TemplateLoader()
-add_template_dir = template_loader.add_template_dir
-get_template_dirs = template_loader.get_template_dirs

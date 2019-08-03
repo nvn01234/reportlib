@@ -68,7 +68,7 @@ class Styler(BaseStyler):
         else:
             raise TypeError('reset_option() got an unexpected key "{}"'.format(key))
     
-    def __init__(self, data, 
+    def __init__(self, data, context=None,
                  fillna=None, fillinf=None, fillzero=None,
                  divisor=None, percentage=None, 
                  precision=None, table_styles=None, uuid=None,
@@ -78,7 +78,7 @@ class Styler(BaseStyler):
             table_attributes = {}
         if not isinstance(table_attributes, dict):
             raise TypeError('table_attributes must be a dict')
-        table_attributes['class'] = 'rp-table rp-table-hover rp-table-striped'
+        table_attributes['class'] = 'rp-table rp-table-striped'
         
         self.divisor = divisor
         self.percentage = percentage
@@ -98,7 +98,10 @@ class Styler(BaseStyler):
         
         self.cell_context = {}
         self.merged_cell_ranges = []
-        self.context = {}
+        self.context = context or {}
+        
+        self.skip_table_open_tag = False
+        self.skip_table_close_tag = False
         
     def set_head(self, head):
         self.head = head
@@ -107,8 +110,9 @@ class Styler(BaseStyler):
     def set_foot(self, foot):
         self.foot = foot
         return self
-        
-    def set_context(self, **kwargs):
+      
+    def set_context(self, context=None, **kwargs):
+        self.context.update(context or {})
         self.context.update(kwargs)
         return self
       
@@ -119,16 +123,21 @@ class Styler(BaseStyler):
     def apply(self, func, *args, **kwargs):
         func(self, *args, **kwargs)
         return self
-      
-    @property
-    def render_kwargs(self):
-        result = self.context.copy()
-        if hasattr(self, 'head'):
-            result['head'] = self.head
-        if hasattr(self, 'foot'):
-            result['foot'] = self.foot
-        return result
     
+    @property
+    def _render_context(self):
+        d = {
+            **self.context,
+            'skip_table_open_tag': self.skip_table_open_tag,
+            'skip_table_close_tag': self.skip_table_close_tag,
+        }
+        
+        if hasattr(self, 'head'):
+            d['head'] = self.head
+        if hasattr(self, 'foot'):
+            d['foot'] = self.foot
+        return d
+      
     @staticmethod
     def _number_formatter(divisor=None, precision=None, fillna=None, fillinf=None, fillzero=None, percentage=None):
         postfix = '%' if percentage is True else ''
@@ -278,7 +287,21 @@ class Styler(BaseStyler):
     def show(self):
         if 'IPython.display' in sys.modules:
             from IPython.display import display, HTML
-            display(HTML(self.render(**self.render_kwargs)))
+            display(HTML(self.render()))
+            
+    def render(self, **kwargs):
+        self._compute()
+        # TODO: namespace all the pandas keys
+        d = self._translate()
+        # filter out empty styles, every cell will have a class
+        # but the list of props may just be [['', '']].
+        # so we have the neested anys below
+        trimmed = [x for x in d['cellstyle']
+                   if any(any(y) for y in x['props'])]
+        d['cellstyle'] = trimmed
+        d.update(self._render_context)
+        d.update(kwargs)
+        return self.template.render(d)
       
     def _translate(self):
         table_styles = self.table_styles or []

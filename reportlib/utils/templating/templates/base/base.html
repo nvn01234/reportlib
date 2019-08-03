@@ -25,7 +25,7 @@
             {% block tables %}
                 {% if tables %}
                     {% for table in tables %}
-                        {{ table.render(**table.render_kwargs) | safe }}
+                        {{ table.render() | safe }}
                     {% endfor %}
                 {% endif %}
             {% endblock %}
