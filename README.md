@@ -65,6 +65,7 @@ pip install reportlib
 - [python-dateutil](https://pypi.org/project/python-dateutil/): 2.8 or higher
 - [PyYAML](https://pypi.org/project/PyYAML/): 5.1 or higher
 - [tkmail](https://pypi.org/project/tkmail/): 4.0.1 or higher
+- [premailer](https://pypi.org/project/premailer/): 3.5 or higher
 
 ## Installation from sources:
 Clone the repository then execute following command in the `reportlib` directory (same one where you found this file after cloning the git repo)
@@ -114,7 +115,7 @@ config = ConfigParser(config=os.environ)
 report_date = config.date('REPORT_DATE', default='yesterday')
 
 # Prepare data
-df = pd.DataFrame(np.random.randn(8, 4), index=['index'], columns=['a', 'b', 'c', 'd'])
+df = pd.DataFrame(np.random.randn(8, 4), columns=['a', 'b', 'c', 'd'])
 
 # Config report
 reportlib.add_template_dir('templates')
@@ -141,8 +142,8 @@ report = Report(
 # Styling data
 style = (
   Styler(df)
-  .add_class('bold highlight', subset=pd.IndexSlice[0:1, style.data.columns])  # Bold and Highlight some row by using class `highlight`
-  .add_class('text-right', columns=style.data.columns)  # Align right columns
+  .add_class('bold highlight', subset=pd.IndexSlice[0:1, df.columns])  # Bold and Highlight some row by using class `highlight`
+  .add_class('text-right', columns=df.columns)  # Align right columns
 )
 
 # Add tables
