@@ -5,38 +5,43 @@ from uuid import uuid4
 
 import htmlmin
 import yaml
-from css_html_js_minify import css_minify
 
 from reportlib.utils.pandas.styler import Styler
-from reportlib.utils.templating import template_loader, get_template_dirs
+from reportlib.utils.templating import template_loader
+from reportlib.utils.stylesheet import StyleSheet
 from tkmail import Email
+from premailer import transform
+
+
+def _clean_email_config(config):
+    cleaned_config = {
+        key.lower(): value
+        for key, value in config.items()
+        if key.lower() in ['from', 'to', 'cc', 'bcc', 'subject']
+    }
+    if 'from' in cleaned_config:
+        cleaned_config['From'] = cleaned_config.pop('from')
+    return cleaned_config
 
 
 class Report:
-    def __init__(self, 
+    def __init__(self,
                  template_name='base/base.html',
                  styles=None,
-                 title=None, extra=None, context=None, 
+                 title=None, extra=None, context=None,
                  html_output=None, email_config=None, email_credentials=None):
         self.template_name = template_name
         
-        styles = styles or []
+        self.stylesheet = StyleSheet()
         if isinstance(styles, str):
-            styles = [styles]
-        self.styles = list({'base/styles.css'} | set(styles))
+            self.stylesheet.append(styles)
+        elif isinstance(styles, list):
+            self.stylesheet.extend(styles)
         
         self.title = title
         self.extra = extra
         self.tables = []
-        
-        self.context = {
-            'title': self.title,
-            'uuid4': str(uuid4()),
-        }
-        if context:
-            for key, value in context.items():
-                if isinstance(key, str):
-                    self.context[key] = value
+        self.context = context or {}
         
         self.html_output = html_output
         self.email_config = email_config
@@ -50,47 +55,48 @@ class Report:
             'name': name,
         })
         return self
-        
-    def _get_context(self):
+      
+    @property
+    def _format_context(self):
         return {
+            **self.context,
+            'title': self.title,
+            'uuid4': str(uuid4()),
+        }
+        
+    @property
+    def _render_context(self):
+        return {
+            **self.context,
             'title': self.title,
             'extra': self.extra,
-            **self.context,
             'tables': self.tables,
             'styles': self._load_styles(),
         }
 
-    def add_table(self, styler):
-        if isinstance(styler, Styler):
-            styler.set_context(**self.context)
-            self.tables.append(styler)
-        elif isinstance(styler, (list, tuple)):
-            for s in styler:
-                self.add_table(s)
+    def add_table(self, stylers):
+        if isinstance(stylers, Styler):
+            self.tables.append(stylers)
+        elif isinstance(stylers, (list, tuple)):
+            if len(stylers) == 1:
+                self.add_table(stylers[0])
+            else:
+                for i, styler in enumerate(stylers):
+                    if i > 0:
+                        styler.skip_table_open_tag = True
+                    if i < len(stylers) - 1:
+                        styler.skip_table_close_tag = True
+                    self.tables.append(styler)
         else:
             raise ValueError('`styler` must be an instance of `reportlib.utils.pandas.styler.Styler` or a list of them')
-        
+            
     def add_grouped_table(self, stylers):
-        if len(stylers) > 1:
-            for i, styler in enumerate(stylers):
-                if i > 0:
-                    styler.set_context(skip_table_open_tag=True)
-                if i < len(stylers) - 1:
-                    styler.set_context(skip_table_close_tag=True)
+        print('add_grouped_table was deprecated in version 3.2, use add_table instead')
         self.add_table(stylers)
         
     def _load_styles(self):
-        styles = []
-        for path in self.styles:
-            for folder in get_template_dirs():
-                _path = join(folder, path)
-                if exists(_path):
-                    with open(_path, 'r') as f:
-                        css = f.read()
-                        css = css_minify(css)
-                        styles.append(css)
-                    break
-        return styles
+        self.stylesheet.load(display=False)
+        return self.stylesheet.loaded_styles
       
     def run(self):
         """Render, write to file and send email"""
@@ -122,9 +128,10 @@ class Report:
 
             if config:
                 print('Email config: %s' % str(config))
+                config = _clean_email_config(config)
                 if 'subject' in config:
-                    config['subject'] = config['subject'].format(**self.context)
-                config.update(self.email_credentials)
+                    config['subject'] = config['subject'].format(**self._format_context)
+                config.update({key: value for key, value in self.email_credentials.items() if key in ['username', 'password']})
                 email = Email(**config).html(html_string)
                 for attachment in self.attachments:
                     email.attachment(**attachment)
@@ -134,7 +141,7 @@ class Report:
 
     def render_html(self):
         template = template_loader.get_template(self.template_name)
-        html_string = template.render(self._get_context())
+        html_string = template.render(self._render_context)
         html_string = htmlmin.minify(
             html_string,
             remove_comments=True,
@@ -143,5 +150,11 @@ class Report:
             reduce_empty_attributes=True,
             remove_optional_attribute_quotes=True,
             convert_charrefs=True,
+        )
+        html_string = transform(
+            html_string,
+            disable_validation=True,
+            remove_classes=True,
+            disable_leftover_css=True,
         )
         return html_string
