@@ -1,5 +1,8 @@
 {% extends 'html.tpl' %}
 
+{% block style %}
+{% endblock %}
+
 {%- block table %}
   {% if not skip_table_open_tag %}
     <table {% if table_attributes %}{{ table_attributes }}{% endif %}>

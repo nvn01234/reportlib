@@ -71,8 +71,7 @@ class Styler(BaseStyler):
     def __init__(self, data, context=None,
                  fillna=None, fillinf=None, fillzero=None,
                  divisor=None, percentage=None, 
-                 precision=None, table_styles=None, uuid=None,
-                 caption=None, table_attributes=None, cell_ids=True):
+                 precision=None, caption=None, table_attributes=None):
       
         if table_attributes is None:
             table_attributes = {}
@@ -83,7 +82,7 @@ class Styler(BaseStyler):
         self.divisor = divisor
         self.percentage = percentage
         
-        super().__init__(data, precision=precision, table_styles=table_styles, uuid=uuid, caption=caption, table_attributes=table_attributes, cell_ids=cell_ids)
+        super().__init__(data, precision=precision, caption=caption, table_attributes=table_attributes)
         
         if fillna is None:
             fillna = self.get_option('fillna')
