@@ -16,8 +16,16 @@ def _this_month():
     return _today().replace(day=1)
   
 
+def _yesterday_month():
+    return _yesterday().replace(day=1)
+  
+
 def _this_year():
     return _this_month().replace(month=1)
+  
+
+def _yesterday_year():
+    return _yesterday_month().replace(month=1)
   
 
 class ConfigParser:
@@ -58,11 +66,15 @@ class ConfigParser:
     def month(self, key, default=None):
         if default == 'this_month':
             default = _this_month()
+        elif default == 'yesterday_month':
+            default = _yesterday_month()
         return self._parse_datetime(key, self.month_fmt, default)
 
     def year(self, key, default=None):
         if default == 'this_year':
             default = _this_year()
+        elif default == 'yesterday_year':
+            default = _yesterday_year()
         return self._parse_datetime(key, self.year_fmt, default)
       
     def _parse_datetime(self, key, fmt, default=None):
