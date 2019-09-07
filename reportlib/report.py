@@ -29,7 +29,8 @@ class Report:
                  template_name='base/base.html',
                  styles=None,
                  title=None, extra=None, context=None,
-                 html_output=None, email_config=None, email_credentials=None):
+                 html_output=None, email_config=None, email_credentials=None,
+                 display_output=True):
         self.template_name = template_name
         
         self.stylesheet = StyleSheet()
@@ -48,6 +49,7 @@ class Report:
         self.email_credentials = email_credentials
         
         self.attachments = []
+        self.display_output = display_output
         
     def add_attachment(self, src, name=None):
         self.attachments.append({
@@ -102,7 +104,7 @@ class Report:
         """Render, write to file and send email"""
         html_string = self.render_html()
         
-        if 'IPython.display' in sys.modules:
+        if 'IPython.display' in sys.modules and self.display_output:
             from IPython.display import display, HTML
             display(HTML(html_string))
 
