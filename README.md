@@ -42,7 +42,7 @@ Flexible and powerful report library for Python or Python Notebooks with [Pandas
 ## Main Features
 Here are just a few of the things that reportlib does well:
 - Powerful and flexible Styler based on [pandas's Styler](https://pandas.pydata.org/pandas-docs/stable/user_guide/style.html), friendly with pandas DataFrame, with more styling methods
-- Flexible Report with a basic flow: render html => export report to file or send report via email
+- Friendly with Email: The HTML output use inline-css, you can send via email and that email also can be forwarded
 - Friendly with Python Notebooks, so you can display Styler or Report in html
 - Config parser: from string to other data types, for quickly get config from environment or other config files
 - Customize everything with [Jinja2](https://pypi.org/project/Jinja2/) support: table head & foot (Styler), Report template, css
@@ -64,7 +64,6 @@ pip install reportlib
 - [pandas](https://pypi.org/project/pandas/): 0.24 or higher
 - [python-dateutil](https://pypi.org/project/python-dateutil/): 2.8 or higher
 - [PyYAML](https://pypi.org/project/PyYAML/): 5.1 or higher
-- [tkmail](https://pypi.org/project/tkmail/): 4.0.1 or higher
 - [premailer](https://pypi.org/project/premailer/): 3.5 or higher
 
 ## Installation from sources:
@@ -86,7 +85,6 @@ root/ (or root/src/)
  |-+-templates/
  | |-styles.css
  |-report.py
- |-email_config.yml
  |-metadata.yml
  ...
 ```
@@ -94,8 +92,6 @@ root/ (or root/src/)
 ### Config report
 ```bash
 export REPORT_DATE='2019-06-30'
-export EMAIL_USERNAME='your.email@gmail.com'
-export EMAIL_PASSWORD='email-password'
 ```
 
 ### Render report
@@ -131,12 +127,6 @@ report = Report(
   context={
     'report_date': report_date
   },
-  html_output='report_output.html',
-  email_config='email_config.yml',
-  email_credentials={
-    'username': config.get('EMAIL_USERNAME'),
-    'password': config.get('EMAIL_PASSWORD'),
-  }
 )
 
 # Styling data
@@ -150,7 +140,10 @@ style = (
 report.add_table(style)
 
 # Run report
-report.run()
+html_string = report.render()
+
+# Or display it if you use a Python Notebook Interface like Jupyter
+report.show()
 ```
 
 ## Full Documentation
