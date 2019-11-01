@@ -7,11 +7,9 @@ from itertools import product
 import pandas as pd
 import numpy as np
 import pandas.core.common as com
-from pandas import DataFrame, get_option, Index
 from pandas.io.formats.style import Styler as BaseStyler, _get_level_lengths, _is_visible, _maybe_wrap_formatter
-from pandas.core.indexing import _non_reducing_slice, _maybe_numeric_slice
+from pandas.core.indexing import _non_reducing_slice
 from pandas.api.types import is_dict_like
-from pandas.core.config import get_option
 
 from reportlib.utils.templating import template_loader
 from .cell import Cell
@@ -19,15 +17,15 @@ from .cell_range import CellRange
 
 
 def format_attr(*args):
-	if len(args) == 1:
-		arg0 = args[0]
-		if isinstance(arg0, dict):
-			return '{key}="{value}"'.format(**arg0)
-		if isinstance(arg0, (list, tuple)) and len(arg0) == 2:
-			return '{}="{}"'.format(*arg0)
-	if len(args) == 2:
-		return '{}="{}"'.format(*args)
-	return ''  
+    if len(args) == 1:
+        arg0 = args[0]
+        if isinstance(arg0, dict):
+            return '{key}="{value}"'.format(**arg0)
+        if isinstance(arg0, (list, tuple)) and len(arg0) == 2:
+            return '{}="{}"'.format(*arg0)
+    if len(args) == 2:
+        return '{}="{}"'.format(*args)
+    return ''
 
   
 class Styler(BaseStyler):
@@ -456,7 +454,7 @@ class Styler(BaseStyler):
             body.append(row_es)
 
         table_attr = self.table_attributes
-        use_mathjax = get_option("display.html.use_mathjax")
+        use_mathjax = pd.get_option("display.html.use_mathjax")
         if not use_mathjax:
             table_attr = self._add_table_class(table_attr, 'tex2jax_ignore')
         table_attr_str = ' '.join(map(format_attr, table_attr.items()))
